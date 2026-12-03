@@ -114,6 +114,17 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .joyHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;color:#fff;background:rgba(0,0,0,.35);padding:3px 10px;border-radius:12px;white-space:nowrap;transition:opacity .6s}
 body.touchFP .fp{display:none!important}
 body.touchFP #hud{display:none}
+.playHud{display:none;position:absolute;inset:0;z-index:3;pointer-events:none;user-select:none;-webkit-user-select:none}
+body.playing .playHud{display:block}
+body.playing #fpAct,body.playing .hud{display:none!important}
+.playTop{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:56px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.playClock{font:900 24px/1 var(--font-mono);color:#FFE39A;letter-spacing:.06em;text-shadow:2px 2px 0 #151515,-1px -1px 0 #151515,1px -1px 0 #151515,-1px 1px 0 #151515}
+#miniMap{width:118px;height:118px;border-radius:16px;border:3px solid #151515;box-shadow:0 0 0 2px #E8D9A8,0 4px 10px rgba(0,0,0,.35)}
+.playWhere{font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:8px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playWhere:empty{display:none}
+.playAct{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:16px;display:flex;flex-direction:column-reverse;gap:10px;pointer-events:auto}
+.playAct .fpRound.dim{opacity:.45}
+@media (orientation:landscape) and (max-height:540px){ .playTop{top:48px;transform:scale(.85);transform-origin:top right} .playAct{transform:scale(.85);transform-origin:bottom left;bottom:6px} }
 .fp{position:absolute;right:10px;bottom:10px;z-index:3;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:12px;align-items:center;user-select:none;-webkit-user-select:none;max-width:calc(100% - 20px)}
 .fpHelp{color:var(--muted,#777);line-height:1.5;max-width:220px}
 .fpPad{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
@@ -216,6 +227,7 @@ body.hideSide aside{display:none}
           <button data-v="free" aria-pressed="false" title="自由飛行視角">自由</button>
           <button data-v="walk" aria-pressed="false" title="160 cm 眼高的人物視角">人物</button>
           <button data-v="photo" aria-pressed="false">照片</button>
+          <button data-v="play" aria-pressed="false" title="第三人稱遊玩模式：操控角色在營地走動">🎮 遊玩</button>
         </div>
         <button class="sndBtn" id="sndBtn" title="投影聲音" aria-label="投影聲音" hidden>🔊 聲音開</button>
         <button class="tbBtn" id="tbBtn" title="顯示選項" aria-label="顯示選項">⚙︎</button>
@@ -224,6 +236,7 @@ body.hideSide aside{display:none}
           <label><input type="checkbox" id="optSnap" checked> 對齊 5cm</label>
           <label><input type="checkbox" id="optLabels" checked> 顯示文字</label>
           <label><input type="checkbox" id="optGrid" checked> 格線</label>
+          <label title="低多邊形、像素感的復古遊戲畫面"><input type="checkbox" id="optRetro"> 🕹 復古風</label>
           <label class="roOnly" hidden style="white-space:nowrap">天空 <select id="roSky"></select></label>
           <label><input type="checkbox" id="optRoof" checked> 帳篷屋頂</label>
           <label>帳篷布 <input type="range" id="optFab" min="0" max="100" value="60" style="width:70px" aria-label="帳篷布不透明度"></label>
@@ -252,6 +265,14 @@ body.hideSide aside{display:none}
         <div class="fpPad fpUD" id="fpUD"><button data-k="up" aria-label="上升">升</button><button data-k="down" aria-label="下降">降</button></div>
         <div class="fpPose" id="fpPose"><button data-pose="stand" aria-pressed="true">🧍 站</button><button data-pose="sit" aria-pressed="false">🪑 坐下</button><button data-pose="lie" aria-pressed="false">🛌 躺下</button></div>
         <label class="fpEye" id="fpEyeRow">眼高 <input type="range" id="fpEye" min="60" max="200" step="5" value="160"> <span id="fpEyeTxt">160</span> cm</label>
+      </div>
+      <div class="playHud" id="playHud">
+        <div class="playTop"><div class="playClock" id="playClock">--:--</div><canvas id="miniMap" width="236" height="236" aria-label="小地圖"></canvas><div class="playWhere" id="playWhere"></div></div>
+        <div class="playAct">
+          <button class="fpRound" id="playSit" title="坐下／起來（F）">🪑<span>坐下</span></button>
+          <button class="fpRound" id="playJump" title="跳（空白鍵）">⤴<span>跳</span></button>
+          <button class="fpRound" id="playDrink" title="喝飲料（T）" hidden>🥤<span>喝一口</span></button>
+        </div>
       </div>
       <div class="photo" id="photoPanel" hidden>
         <strong>照片模式（雛形）</strong>
@@ -1193,20 +1214,21 @@ function rebuildScene(){
   if(!photo) stage.style.backgroundImage = "";
   else stage.style.backgroundImage = photoURL ? `url("${photoURL}")` : "";
   invalidate();
-  if(U.tab==="gear"){ buildGearPreview(); return; }
+  if(U.tab==="gear"){ buildGearPreview(); retroAfterBuild(); return; }
   const L = curLayout(); const used = new Set(), hi = cssVar("--hi");
   if(L) buildLayout(L, photo, used, hi);
   /* drop cached meshes of items that are gone (other layout, deleted) */
   for(const [k,c] of meshCache) if(!used.has(k)){ c.obj.userData.keep=false; if(c.obj.parent) c.obj.parent.remove(c.obj); disposeObj(c.obj); meshCache.delete(k); }
+  retroAfterBuild();
 }
 function buildLayout(L, photo, used, hi){
   const b = layoutBounds(L), m = L.kind==="site"?300:150;
   gridGroup = gridLines(b.x0-m,b.z0-m,b.x1+m,b.z1+m); world.add(gridGroup); applyGridOpacity();
   addSky(L, b, photo);
-  const gk = L.ground || "none", hasGround = gk!=="none" && !photo;
+  const gk = L.ground || (retroOn() && L.kind==="site" ? "gravel" : "none"), hasGround = gk!=="none" && !photo;
   if(hasGround){ const gm = m + 300, gw = b.x1-b.x0+gm*2, gd = b.z1-b.z0+gm*2;
     let matG; if(gk==="color") matG = new THREE.MeshStandardMaterial({color:L.groundColor||"#8C8A80", roughness:1});
-    else { const tx = groundTexture(gk).clone(); tx.needsUpdate = true; tx.userData.own = true; tx.repeat.set(gw/400, gd/400); matG = new THREE.MeshStandardMaterial({map:tx, roughness:1}); }
+    else { const tx = (retroOn() ? retroGroundTexture(gk) : groundTexture(gk)).clone(); tx.needsUpdate = true; tx.userData.own = true; tx.repeat.set(gw/400, gd/400); matG = new THREE.MeshStandardMaterial({map:tx, roughness:1}); }
     const gp = new THREE.Mesh(new THREE.PlaneGeometry(gw, gd), matG); gp.rotation.x=-Math.PI/2; gp.position.set((b.x0+b.x1)/2,-1,(b.z0+b.z1)/2); world.add(gp);
     gridGroup.children.forEach(l=>{ l.material.opacity = .35; }); }
   if(L.kind==="site"){
@@ -1346,7 +1368,7 @@ function skyTexture(kind, col){
   const t=new THREE.CanvasTexture(c); if(THREE.sRGBEncoding) t.encoding=THREE.sRGBEncoding; skyTexCache[key]=t; return t;
 }
 function addSky(L, b, photo){
-  const show = !(photo || U.view==="top" || U.tab!=="layout"), kind = show ? (U.skyView || L.sky || "none") : "none", night = kind==="night";
+  const show = !(photo || U.view==="top" || U.tab!=="layout"), kind = show ? (U.skyView || L.sky || (retroOn() ? "day" : "none")) : "none", night = kind==="night";
   hemi.intensity = night?0.32 : kind==="dusk"?0.5 : kind==="sunset"?0.7 : kind==="overcast"?0.8 : 0.85;
   sun.intensity  = night?0.12 : kind==="dusk"?0.25 : kind==="sunset"?0.55 : kind==="overcast"?0.3 : 0.6;
   sun.color.set(kind==="sunset"?"#FFC48A": night?"#9FB2FF":"#FFFFFF"); hemi.color.set(night?"#8FA2D8":"#FFFFFF");
@@ -1380,7 +1402,7 @@ function buildGearPreview(){
 }
 
 /* cameras & view */
-const isFP = () => U.tab==="layout" && (U.view==="free" || U.view==="walk");
+const isFP = () => U.tab==="layout" && (U.view==="free" || U.view==="walk" || U.view==="play");
 function activeCam(){ return U.tab==="gear" ? perCam : U.view==="top" ? topCam : U.view==="photo" ? photoCam : isFP() ? fpCam : perCam; }
 function resize(){ const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return; invalidate(); renderer.setSize(w,h,false); perCam.aspect=photoCam.aspect=fpCam.aspect=w/h; if(cssR) cssR.setSize(w,h); fpCam.updateProjectionMatrix(); perCam.updateProjectionMatrix(); photoCam.updateProjectionMatrix(); fitTopFrustum(); }
 let topSpan = 800;
@@ -1399,7 +1421,7 @@ function viewCenter(){ if(isFP()) return {x:FP.x - Math.sin(FP.yaw)*150, z:FP.z 
 function setView(v){
   U.view=v; saveUI(); [...$("#viewSeg").children].forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
   $("#photoPanel").hidden = v!=="photo"; topCtl.enabled = v==="top"; perCtl.enabled = v==="3d" || U.tab==="gear";
-  $("#scale").hidden = v!=="top"; if(v==="free"||v==="walk") fpEnter(v); rebuildScene(); updateOverlay();
+  $("#scale").hidden = v!=="top"; if(v==="free"||v==="walk"||v==="play") fpEnter(v); rebuildScene(); updateOverlay();
 }
 /* phone layout: ☰ toggles the side panel (a slide-over drawer when the phone is sideways), ⚙ shows the toolbar options, ⛶ goes full screen */
 const landPhone = matchMedia("(orientation:landscape) and (max-height:540px)");
@@ -1464,7 +1486,7 @@ function updatePhotoCam(){
   ["h","d","a","t","f","g"].forEach(k=>{ const el=$("#p"+k.toUpperCase()+"v"); if(el) el.textContent = PH[k] + ({h:"cm",d:"cm",a:"°",t:"°",f:"°",g:"%"}[k]); });
 }
 function viewCenterFixed(){ const b=layoutBounds(curLayout()); return {x:(b.x0+b.x1)/2,z:(b.z0+b.z1)/2}; }
-function applyGridOpacity(){ invalidate(); if(!gridGroup) return; gridGroup.visible = U.grid!==false; const o = U.view==="photo" ? PH.g/100 : 1; gridGroup.children.forEach(m=>{ m.material.opacity=o; m.visible=o>0; }); }
+function applyGridOpacity(){ invalidate(); if(!gridGroup) return; gridGroup.visible = U.grid!==false && !retroOn(); const o = U.view==="photo" ? PH.g/100 : 1; gridGroup.children.forEach(m=>{ m.material.opacity=o; m.visible=o>0; }); }
 ["H","D","A","T","F","G"].forEach(k => { const el=$("#p"+k); el.addEventListener("input", () => { PH[k.toLowerCase()] = +el.value; updatePhotoCam(); applyGridOpacity(); }); });
 $("#photoFile").addEventListener("change", e => { const f=e.target.files[0]; if(!f) return; if(photoURL) URL.revokeObjectURL(photoURL); photoURL = URL.createObjectURL(f); rebuildScene(); updateOverlay(); });
 
@@ -1560,10 +1582,12 @@ coarse.addEventListener && coarse.addEventListener("change", touchUI);
 $("#fpPose").addEventListener("click", e => { const b=e.target.closest("[data-pose]"); if(b) setPose(b.dataset.pose); });
 function fpPanelUI(){
   const walk = U.view==="walk";
+  if(U.view==="play"){ $("#fpHelp").innerHTML="遊玩模式：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 走路、按住 <kbd>Shift</kbd> 跑、<kbd>空白</kbd> 跳、<kbd>F</kbd> 坐下／起來、<kbd>T</kbd> 喝飲料。拖曳畫面轉鏡頭，滾輪拉近拉遠。"; $("#fpUD").hidden=true; $("#fpEyeRow").hidden=true; $("#fpPose").hidden=true; return; }
   $("#fpHelp").innerHTML = walk ? "人物視角：<kbd>W</kbd><kbd>S</kbd> 或 ↑↓ 前進後退、<kbd>A</kbd><kbd>D</kbd> 平移、←→ 轉向、按住 <kbd>Shift</kbd> 跑步。拖曳畫面看四周。" : "自由視角：<kbd>W</kbd><kbd>S</kbd> 朝看的方向飛、<kbd>A</kbd><kbd>D</kbd> 平移、←→ 轉向、<kbd>空白</kbd>/<kbd>C</kbd> 上升下降、<kbd>Shift</kbd> 加速。拖曳畫面看四周。";
   $("#fpUD").hidden = walk; $("#fpEyeRow").hidden = !walk; $("#fpPose").hidden = !walk;
 }
 function fpEnter(v){
+  if(v==="play"){ playEnter(); FP.init="play"; return; }
   const L=curLayout(); if(!L) return; const b=layoutBounds(L), cx=(b.x0+b.x1)/2, cz=(b.z0+b.z1)/2;
   if(v==="walk"){
     if(FP.init!=="walk"){ FP.x=cx; FP.z=b.z1+120; FP.yaw=0; FP.pitch=-0.08; }
@@ -1578,6 +1602,7 @@ function fpApply(){ if(fpCam.position.x!==FP.x || fpCam.position.y!==FP.y || fpC
 let fpLast = performance.now();
 function fpStep(){
   const now=performance.now(), dt=Math.min(0.05,(now-fpLast)/1000); fpLast=now; if(!isFP()) return;
+  if(U.view==="play"){ playStep(dt); return; }
   const k=FP.keys, walk=U.view==="walk", sp=(walk?140:320)*(k.run?2.2:1)*dt, turn=1.6*dt;
   if(k.left) FP.yaw+=turn; if(k.right) FP.yaw-=turn;
   const fx=-Math.sin(FP.yaw), fz=-Math.cos(FP.yaw), rx=Math.cos(FP.yaw), rz=-Math.sin(FP.yaw);
@@ -1588,10 +1613,299 @@ function fpStep(){
   fpApply();
 }
 
+
+/* ================= 復古風 (retro low-poly look) + 🎮 遊玩模式 (third-person play) =================
+   Retro look: the 3D view is drawn into a small render target (about 300 lines tall), then blown up with
+   blocky pixels, fewer colours with ordered dithering, a warm hazy grade, distance fog, flat-shaded
+   faces, chunky low-res ground textures and a pine-forest-and-hills backdrop around the site.
+   Play mode: an original camper character walks around the laid-out site in third person; it bumps into
+   gear, can sit on chairs, sofas and beds, jump and take a drink. Phone: joystick right, buttons left,
+   drag the picture to turn the camera. */
+U.retro = false; try{ U.retro = localStorage.getItem("campplan.retro")==="1"; }catch(e){}
+const isPlay = () => U.tab==="layout" && U.view==="play";
+const retroOn = () => (U.retro || isPlay()) && (U.tab==="gear" || (U.view!=="top" && U.view!=="photo"));
+const RETRO = { rt:null, post:null, cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1), lines:400 };
+(function(){
+  const mat = new THREE.ShaderMaterial({ depthTest:false, depthWrite:false,
+    uniforms:{ tDiffuse:{value:null}, res:{value:new THREE.Vector2(1,1)} },
+    vertexShader:"varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }",
+    fragmentShader:`uniform sampler2D tDiffuse; uniform vec2 res; varying vec2 vUv;
+      float bayer(vec2 p){ p=mod(p,4.); float x=p.x, y=p.y;
+        float a = mod(x,2.)*2. + mod(y,2.)*1.; a = a==1.?2.:(a==2.?3.:(a==3.?1.:0.));
+        float b = (floor(x/2.)*2. + floor(y/2.)); b = b==1.?2.:(b==2.?3.:(b==3.?1.:0.));
+        return (a*4.+b)/16.; }
+      void main(){
+        vec3 c = texture2D(tDiffuse, vUv).rgb;
+        float l = dot(c, vec3(.299,.587,.114));
+        c = mix(vec3(l), c, 1.15);                      /* a bit more colour */
+        c = (c-.5)*1.08+.5;                             /* a bit more contrast */
+        c *= vec3(1.05, 1.0, .9);                       /* warm, slightly smoggy afternoon */
+        c = mix(c, vec3(.78,.76,.66), .06);             /* haze */
+        vec2 px = floor(vUv*res);
+        float d = bayer(px) - .5;
+        c = floor(c*24. + d + .5)/24.;                  /* fewer colours, ordered dither */
+        vec2 q = vUv-.5; c *= 1. - dot(q,q)*.35;        /* soft vignette */
+        gl_FragColor = vec4(clamp(c,0.,1.),1.); }` });
+  const sc = new THREE.Scene(); sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), mat));
+  RETRO.post = {scene:sc, mat};
+})();
+function retroRender(cam){
+  const W = renderer.domElement.width, H = renderer.domElement.height; if(!W||!H) return;
+  const rh = Math.max(180, Math.min(RETRO.lines, Math.round(stage.clientHeight*0.9))), rw = Math.max(1, Math.round(rh*W/H));
+  if(!RETRO.rt){ RETRO.rt = new THREE.WebGLRenderTarget(rw, rh, {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter, depthBuffer:true, stencilBuffer:true}); }
+  else if(RETRO.rt.width!==rw || RETRO.rt.height!==rh) RETRO.rt.setSize(rw, rh);
+  const bg = scene.background; if(!bg) scene.background = new THREE.Color(cssVar("--stage"));
+  renderer.setRenderTarget(RETRO.rt); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null);
+  scene.background = bg;
+  RETRO.post.mat.uniforms.tDiffuse.value = RETRO.rt.texture; RETRO.post.mat.uniforms.res.value.set(rw, rh);
+  renderer.render(RETRO.post.scene, RETRO.cam);
+}
+/* chunky low-res version of a ground texture: same painting, shrunk to 128 px, nearest-pixel sampling */
+const retroTexCache = {};
+function retroGroundTexture(kind){
+  if(retroTexCache[kind]) return retroTexCache[kind];
+  const src = groundTexture(kind).image, c = document.createElement("canvas"); c.width = c.height = 128;
+  const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.drawImage(src, 0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
+  if(THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding; return (retroTexCache[kind] = t);
+}
+/* backdrop around the site: grass to the horizon, rolling hills, and a ring of tall low-poly pines */
+let backdrop = null, backdropKey = "";
+function retroBackdrop(b){
+  const key = [b.x0,b.z0,b.x1,b.z1].join(","); if(backdrop && backdropKey===key) return backdrop;
+  if(backdrop){ backdrop.userData.keep=false; disposeObj(backdrop); }
+  const grp = new THREE.Group(); grp.userData.keep = true; grp.userData.noPick = true; const cx=(b.x0+b.x1)/2, cz=(b.z0+b.z1)/2;
+  const gt = retroGroundTexture("grass").clone(); gt.needsUpdate = true; gt.userData.own = true; gt.repeat.set(30000/400, 30000/400);
+  const gp = new THREE.Mesh(new THREE.PlaneGeometry(30000,30000), new THREE.MeshLambertMaterial({map:gt, color:"#c9d2a0"})); gp.rotation.x=-Math.PI/2; gp.position.set(cx,-3,cz); grp.add(gp);
+  const rnd = seeded("hills"+key);
+  /* hills: a ring of faceted slopes rising from 7 km out */
+  const N=56, R1=7500, R2=14000, pos=[], col=[], ca=new THREE.Color("#5D7A3A"), cb=new THREE.Color("#7B7550"), cc=new THREE.Color("#4C6A36");
+  const peak=[]; for(let i=0;i<N;i++) peak.push(900+rnd()*2600*(0.5+0.5*Math.sin(i*0.7+rnd()*3)));
+  for(let i=0;i<N;i++){ const j=(i+1)%N, a0=i/N*Math.PI*2, a1=j/N*Math.PI*2, mid=(peak[i]+peak[j])/2*0.55;
+    const p=(a,r,y)=>[cx+Math.cos(a)*r, y, cz+Math.sin(a)*r];
+    const A=p(a0,R1,-5), B=p(a1,R1,-5), C=p(a0,(R1+R2)/2,peak[i]*0.55+rnd()*200), D=p(a1,(R1+R2)/2,mid+rnd()*200), E=p(a0,R2,peak[i]), F=p(a1,R2,peak[j]);
+    const tri=(P,Q,R,c)=>{ pos.push(...P,...Q,...R); for(let k=0;k<3;k++) col.push(c.r,c.g,c.b); };
+    const k1 = (i%3===0?cb:ca), k2 = (i%2?cc:ca);
+    tri(A,C,B,k1); tri(B,C,D,k1); tri(C,E,D,k2); tri(D,E,F,k2); }
+  const hg=new THREE.BufferGeometry(); hg.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); hg.setAttribute("color",new THREE.Float32BufferAttribute(col,3)); hg.computeVertexNormals();
+  grp.add(new THREE.Mesh(hg, new THREE.MeshLambertMaterial({vertexColors:true, flatShading:true, side:THREE.DoubleSide})));
+  /* pines: one merged tiered-cone geometry, instanced */
+  const parts=[], tr=new THREE.CylinderGeometry(0.035,0.05,0.35,5); tr.translate(0,0.175,0); parts.push({geo:tr, m:new THREE.Matrix4()});
+  [[0.30,0.42,0.34],[0.50,0.33,0.30],[0.68,0.24,0.26],[0.84,0.14,0.2]].forEach(([y,r,h])=>{ const c=new THREE.ConeGeometry(r,h,7); c.translate(0,y+h/2-0.08,0); parts.push({geo:c, m:new THREE.Matrix4()}); });
+  const pineGeo = mergeGeos(parts);
+  const cnt = pos.length ? 340 : 0, half = Math.hypot(b.x1-b.x0, b.z1-b.z0)/2, r0 = Math.max(half+900, Math.max(b.x1-b.x0,b.z1-b.z0)*1.4);
+  const pines = new THREE.InstancedMesh(pineGeo, new THREE.MeshLambertMaterial({color:"#ffffff", flatShading:true}), cnt), tmp=new THREE.Object3D(), pc=new THREE.Color();
+  for(let i=0;i<cnt;i++){ const a=rnd()*Math.PI*2, r=r0+Math.pow(rnd(),0.8)*Math.max(2500, 7000-r0), h=1000+rnd()*1600;
+    tmp.position.set(cx+Math.cos(a)*r, 0, cz+Math.sin(a)*r); tmp.rotation.set(0,rnd()*6,0); tmp.scale.set(h*(0.8+rnd()*0.4), h, h*(0.8+rnd()*0.4)); tmp.updateMatrix(); pines.setMatrixAt(i, tmp.matrix);
+    pc.setHSL(0.27+rnd()*0.06, 0.35+rnd()*0.15, 0.17+rnd()*0.08); pines.setColorAt(i, pc); }
+  pines.userData.noPick = true; grp.add(pines);
+  /* the pine geometry carries no colour of its own: tint trunks brown by painting vertex colours */
+  const pcol=[], pp=pineGeo.attributes.position; for(let i=0;i<pp.count;i++){ const y=pp.getY(i); const t = y<0.24 ? [0.55,0.38,0.28] : [1,1,1]; pcol.push(...t); }
+  pineGeo.setAttribute("color", new THREE.Float32BufferAttribute(pcol,3)); pines.material.vertexColors = true;
+  backdrop = grp; backdropKey = key; return grp;
+}
+/* called at the end of every rebuildScene */
+function retroAfterBuild(){
+  const on = retroOn(), L = curLayout();
+  document.body.classList.toggle("retro", on); document.body.classList.toggle("playing", isPlay());
+  scene.fog = on && U.tab==="layout" ? new THREE.Fog(0xc4cfc6, 2200, 13000) : null;
+  if(on && U.tab==="layout" && L) world.add(retroBackdrop(layoutBounds(L)));
+  world.traverse(o => { if(!o.isMesh) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m => {
+    if(!m || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) return;
+    if(m.userData.flat0===undefined) m.userData.flat0 = !!m.flatShading;
+    const want = on ? true : m.userData.flat0; if(m.flatShading!==want){ m.flatShading = want; m.needsUpdate = true; } }); });
+  if(gridGroup && on) gridGroup.visible = false;                /* thin grid lines only flicker at retro resolution */
+  if(isPlay() && L){ world.add(hero.root); buildColliders(L); }
+  $("#labels").hidden = !U.labels || isPlay();
+}
+
+/* ---------------- the camper (original design: orange beanie, red-and-green flannel, khaki trousers, brown boots, olive daypack) ---------------- */
+function plaidTexture(){ const c=document.createElement("canvas"); c.width=c.height=16; const x=c.getContext("2d");
+  x.fillStyle="#8E2B23"; x.fillRect(0,0,16,16); x.fillStyle="#3E5A35"; x.fillRect(0,5,16,4); x.fillRect(5,0,4,16);
+  x.fillStyle="#2E3B26"; x.fillRect(5,5,4,4); x.fillStyle="#D9C9A3"; x.fillRect(0,13,16,1); x.fillRect(13,0,1,16);
+  const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(2,2); return t; }
+const hero = (function(){
+  const M = c => new THREE.MeshLambertMaterial({color:c});
+  const skin=M("#C68B62"), plaid=new THREE.MeshLambertMaterial({map:plaidTexture()}), khaki=M("#8A7A55"), boot=M("#4A3020"), beanie=M("#E0672A"), band=M("#B44F1E"), pack=M("#55603A"), dark=M("#1E1A16"), hair=M("#2B2018"), can=M("#C8322B"), canTop=M("#C9CCCF");
+  const box=(p,w,h,d,x,y,z,m)=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); b.position.set(x,y,z); p.add(b); return b; };
+  const root=new THREE.Group(), body=new THREE.Group(); root.add(body); root.userData.keep=true; root.userData.noPick=true;
+  const pelvis=new THREE.Group(); pelvis.position.y=94; body.add(pelvis);
+  box(pelvis,34,16,20,0,4,0,khaki); box(pelvis,35,4,21,0,11,0,dark);                       /* hips + belt */
+  const torso=new THREE.Group(); torso.position.y=12; pelvis.add(torso);
+  box(torso,38,48,21,0,24,0,plaid); box(torso,14,10,3,0,43,11,M("#E7DCC4"));              /* flannel shirt, tee collar */
+  const daypack=box(torso,28,36,12,0,24,-16,pack); box(daypack,22,10,3,0,-8,7,M("#46502F"));
+  const head=new THREE.Group(); head.position.y=50; torso.add(head);
+  box(head,9,6,9,0,2,0,skin); box(head,20,22,20,0,15,0,skin);
+  box(head,21,8,21,0,26,0,beanie); box(head,22,4,22,0,23,0,band); box(head,6,5,6,0,32,0,beanie); /* beanie + pom */
+  box(head,21,6,4,0,20,-9,hair); box(head,3,3,1,-5,16,10.5,dark); box(head,3,3,1,5,16,10.5,dark); box(head,4,5,3,0,12,11.5,skin); box(head,16,5,2,0,6,10.2,hair); /* hair, eyes, nose, stubble */
+  const arm=(s)=>{ const sh=new THREE.Group(); sh.position.set(s*24.5,44,0); torso.add(sh);
+    box(sh,11,28,12,0,-13,0,plaid); const el=new THREE.Group(); el.position.y=-27; sh.add(el);
+    box(el,10,22,10,0,-11,0,skin); box(el,11,10,12,0,-26,0,skin); return {sh,el}; };
+  const armL=arm(1), armR=arm(-1);
+  const drink=new THREE.Group(); drink.position.set(0,-30,5); armR.el.add(drink);
+  const cn=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,11,8),can); drink.add(cn); const ct=new THREE.Mesh(new THREE.CylinderGeometry(3,3,0.6,8),canTop); ct.position.y=5.8; drink.add(ct); drink.visible=false;
+  const leg=(s)=>{ const hp=new THREE.Group(); hp.position.set(s*9,0,0); pelvis.add(hp);
+    box(hp,15,46,16,0,-22,0,khaki); const kn=new THREE.Group(); kn.position.y=-46; hp.add(kn);
+    box(kn,14,38,15,0,-19,0,khaki); box(kn,15,9,25,0,-41.5,3,boot); return {hp,kn}; };
+  const legL=leg(1), legR=leg(-1);
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(30,12), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.3, depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2; shadow.position.y=0.6; root.add(shadow);
+  root.traverse(o=>{ if(o.isMesh){ o.userData.noPick=true; o.material.userData.flat0=true; } });
+  return {root, body, pelvis, torso, head, armL, armR, legL, legR, drink, daypack, shadow};
+})();
+const P = {y:0, vy:0, face:0, speed:0, phase:0, sit:null, drink:0, dist:420, ready:false, near:null, t:0};
+
+/* ---- simple collisions: rotated boxes and circles from the layout's items ---- */
+let colliders = [];
+function buildColliders(L){
+  colliders = [];
+  L.items.forEach(it => { const g0=S.gear[it.gearId]; if(!g0) return; const g=effGear(g0,it);
+    if(g.shape==="patch" || g.shape==="tent" || g.shape==="fern") return;
+    const top=(it.elev||0)+g.h+(it.stand&&g.stand?STAND_H:0); if(top<25) return;
+    if(g.shape==="tree") return colliders.push({c:true, x:it.x, z:it.y, r:Math.max(14,g.w/2)});
+    if(g.shape==="bush") return colliders.push({c:true, x:it.x, z:it.y, r:Math.max(15,Math.min(40,g.w*0.06))});
+    if(g.shape==="cylinder") return colliders.push({c:true, x:it.x, z:it.y, r:Math.max(g.w,g.d)/2});
+    colliders.push({c:false, x:it.x, z:it.y, hw:g.w/2, hd:g.d/2, a:it.rot*Math.PI/180, top});
+  });
+}
+function collide(x, z){
+  const R = 22;
+  for(let pass=0; pass<2; pass++) for(const c of colliders){
+    if(c.c){ const dx=x-c.x, dz=z-c.z, d=Math.hypot(dx,dz), m=c.r+R; if(d<m && d>0.001){ x=c.x+dx/d*m; z=c.z+dz/d*m; } continue; }
+    if(P.y > c.top-5) continue;                                    /* jumped over it */
+    const ca=Math.cos(c.a), sa=Math.sin(c.a), dx=x-c.x, dz=z-c.z;
+    const lx=dx*ca+dz*sa, lz=-dx*sa+dz*ca;                           /* into the item's own axes */
+    const qx=Math.max(-c.hw,Math.min(c.hw,lx)), qz=Math.max(-c.hd,Math.min(c.hd,lz));
+    let ox=lx-qx, oz=lz-qz, d=Math.hypot(ox,oz), nx, nz;
+    if(d>=R) continue;
+    if(d<0.001){ const px=c.hw-Math.abs(lx), pz=c.hd-Math.abs(lz); if(px<pz){ nx=Math.sign(lx)||1; nz=0; d=-px; } else { nx=0; nz=Math.sign(lz)||1; d=-pz; } }
+    else { nx=ox/d; nz=oz/d; }
+    const push=R-d, nlx=lx+nx*push, nlz=lz+nz*push;
+    x=c.x+nlx*ca-nlz*sa; z=c.z+nlx*sa+nlz*ca;
+  }
+  return [x,z];
+}
+/* ---- seats: chairs, benches, sofas and beds you can sit on ---- */
+function seatsNear(L){
+  let best=null;
+  L.items.forEach(it => { const g0=S.gear[it.gearId]; if(!g0) return; const g=effGear(g0,it);
+    const isSeat = g.shape==="chair" || g.shape==="sofa" || g.shape==="cot" || /椅|凳|沙發|床/.test(g.name||""); if(!isSeat || g.shape==="tent") return;
+    const base=(it.elev||0)+(it.stand&&g.stand?STAND_H:0);
+    let sh, lz=g.d*0.08, lxs=[0];
+    if(g.shape==="sofa"){ sh=g.t||30; lz=g.d/2-(g.seat||60)/2; lxs=[-g.w/4, g.w/4]; }
+    else if(g.shape==="cot" || /床/.test(g.name||"")){ sh=g.h; lz=g.d/2-22; lxs=[-g.w/4, g.w/4]; }
+    else if(g.shape==="chair") sh=Math.min(45, g.h*0.5);
+    else { sh=g.h; lz=0; lxs=g.w>90?[-g.w/4,g.w/4]:[0]; }
+    const r=-it.rot*Math.PI/180, cr=Math.cos(r), sr=Math.sin(r);
+    lxs.forEach(lx => { const wx=it.x+lx*cr+lz*sr, wz=it.y-lx*sr+lz*cr, d=Math.hypot(FP.x-wx, FP.z-wz);
+      if(d<Math.max(110, g.w/2+40) && (!best || d<best.d)) best={d, x:wx, z:wz, y:base+sh, face:r, name:g.name, uid:it.uid}; });
+  });
+  return best;
+}
+function sitDown(){ if(P.sit){ standUp(); return; } const s=P.near; if(!s) { toast("走到椅子、沙發或床旁邊才能坐下"); return; }
+  P.sit=s; P.vy=0; playButtons(); }
+function standUp(){ const s=P.sit; if(!s) return; P.sit=null; P.drink=0;
+  FP.x=s.x+Math.sin(s.face)*55; FP.z=s.z+Math.cos(s.face)*55; P.y=0; playButtons(); }
+function takeDrink(){ P.drink=2.4; }
+function jump(){ if(P.sit){ standUp(); return; } if(P.y<=0.01){ P.vy=430; } }
+
+function playEnter(){
+  const L=curLayout(); if(!L) return; const b=layoutBounds(L);
+  if(!P.ready || P.layout!==U.layoutId){ FP.x=(b.x0+b.x1)/2; FP.z=b.z1+160; FP.yaw=0; FP.pitch=-0.28; P.face=Math.PI; P.y=0; P.sit=null; P.ready=true; P.layout=U.layoutId;
+    const [x,z]=collide(FP.x,FP.z); FP.x=x; FP.z=z; }
+  FP.keys={}; P.speed=0; playButtons();
+  try{ if(!localStorage.getItem("campplan.playHint")){ toast("右邊搖桿走路・拖曳畫面轉鏡頭・左邊按鈕坐下、跳"); localStorage.setItem("campplan.playHint","1"); } }catch(e){}
+}
+function playButtons(){ const s=$("#playSit"); if(!s) return;
+  s.innerHTML = P.sit ? "🧍<span>起來</span>" : "🪑<span>坐下</span>";
+  s.classList.toggle("dim", !P.sit && !P.near); $("#playDrink").hidden = !P.sit; }
+function playStep(dt){
+  const k=FP.keys; P.t+=dt;
+  if(k.left) FP.yaw+=1.8*dt; if(k.right) FP.yaw-=1.8*dt;
+  FP.pitch=Math.max(-0.95, Math.min(0.3, FP.pitch));
+  let f=(k.fwd?1:0)-(k.back?1:0), st=(k.sr?1:0)-(k.sl?1:0), run=!!k.run;
+  if(FP.joy && (FP.joy.f||FP.joy.st)){ f+=FP.joy.f; st+=FP.joy.st; if(Math.hypot(FP.joy.f,FP.joy.st)>0.92) run=true; }
+  if(k.up){ k.up=false; jump(); }
+  const fx=-Math.sin(FP.yaw), fz=-Math.cos(FP.yaw), rx=Math.cos(FP.yaw), rz=-Math.sin(FP.yaw);
+  let mx=fx*f+rx*st, mz=fz*f+rz*st; const mag=Math.min(1,Math.hypot(mx,mz));
+  if(mag>0.15 && P.sit) standUp();
+  const target = mag>0.15 ? (run?340:150)*mag : 0;
+  P.speed += (target-P.speed)*Math.min(1, dt*8);
+  if(mag>0.15){ const want=Math.atan2(mx,mz); let d=want-P.face; d=Math.atan2(Math.sin(d),Math.cos(d)); P.face+=d*Math.min(1,dt*10); }
+  if(!P.sit && P.speed>1){ const n=Math.hypot(mx,mz)||1; const [x,z]=collide(FP.x+mx/n*P.speed*dt, FP.z+mz/n*P.speed*dt); FP.x=x; FP.z=z; }
+  if(!P.sit){ P.vy-=1300*dt; P.y=Math.max(0,P.y+P.vy*dt); if(P.y<=0) P.vy=0; }
+  /* which seat is close enough to sit on (checked a few times a second) */
+  if((P.t*5|0)!==(P.lastNear|0)){ P.lastNear=P.t*5|0; const L=curLayout(); const n=L&&!P.sit?seatsNear(L):null; const was=P.near; P.near=n; if(!!was!==!!n || (was&&n&&was.uid!==n.uid)) playButtons(); }
+  poseHero(dt);
+  /* camera: behind and above, orbiting with drags */
+  const tx=FP.x, ty=(P.sit?P.sit.y+60:P.y+150), tz=FP.z, cp=Math.cos(FP.pitch);
+  const dist=P.dist*(P.sit?0.8:1);
+  fpCam.position.set(tx - fx*cp*dist, Math.max(25, ty - Math.sin(FP.pitch)*dist), tz - fz*cp*dist);
+  fpCam.lookAt(tx, ty, tz); invalidate();
+  drawMinimap();
+}
+function poseHero(dt){
+  const H=hero, s=P.sit, sp=P.speed;
+  P.phase += dt * (sp>1 ? 3+sp*0.028 : 0);
+  const amp = s ? 0 : Math.min(1, sp/150)*(sp>200?0.85:0.6), sw=Math.sin(P.phase);
+  const air = P.y>0.5 && !s;
+  H.legL.hp.rotation.x = air?-0.5: sw*amp;  H.legR.hp.rotation.x = air?0.2:-sw*amp;
+  H.legL.kn.rotation.x = air?0.9: Math.max(0,-sw)*amp*1.2; H.legR.kn.rotation.x = air?0.3: Math.max(0,sw)*amp*1.2;
+  H.armL.sh.rotation.x = -sw*amp*0.9; H.armR.sh.rotation.x = sw*amp*0.9; H.armL.el.rotation.x = -0.25-amp*0.4; H.armR.el.rotation.x = -0.25-amp*0.4;
+  H.armL.sh.rotation.z = 0.08; H.armR.sh.rotation.z = -0.08;
+  H.torso.rotation.x = sp>200 ? 0.18 : 0.03; H.body.position.y = s ? 0 : Math.abs(Math.cos(P.phase))*amp*4;
+  H.head.rotation.x = 0; H.daypack.visible = !s; H.drink.visible = !!s;
+  if(!s){ const breathe=Math.sin(P.t*2)*0.6; H.torso.position.y = 12+(sp<1?breathe:0); }
+  if(s){
+    H.legL.hp.rotation.x = H.legR.hp.rotation.x = -1.45; H.legL.kn.rotation.x = H.legR.kn.rotation.x = 1.35;
+    H.legL.hp.rotation.z = 0.08; H.legR.hp.rotation.z = -0.08;
+    H.torso.rotation.x = -0.22; H.armL.sh.rotation.x = -0.35; H.armL.el.rotation.x = -0.6; H.armR.sh.rotation.x = -0.4; H.armR.el.rotation.x = -0.9;
+    if(P.drink>0){ P.drink-=dt; const k=Math.min(1, Math.min(P.drink, 2.4-P.drink)*3); H.armR.sh.rotation.x = -0.4-0.75*k; H.armR.sh.rotation.z = -0.08-0.45*k; H.armR.el.rotation.x = -0.9-1.15*k; H.head.rotation.x = -0.35*k; }
+    H.root.position.set(s.x - Math.sin(s.face)*14, s.y + 8 - 94, s.z - Math.cos(s.face)*14); H.root.rotation.y = s.face;
+    H.shadow.visible = false;
+  } else {
+    H.legL.hp.rotation.z = H.legR.hp.rotation.z = 0;
+    H.root.position.set(FP.x, P.y, FP.z); H.root.rotation.y = P.face; H.shadow.visible = true; H.shadow.position.y = 0.6 - P.y; H.shadow.material.opacity = Math.max(0.1, 0.3 - P.y/800);
+  }
+}
+/* ---- HUD: clock and a square mini-map that turns with the camera ---- */
+function drawMinimap(){
+  const cv=$("#miniMap"); if(!cv) return; const L=curLayout(); if(!L) return;
+  const now=performance.now(); if(now-(drawMinimap.last||0)<90) return; drawMinimap.last=now;
+  const N=cv.width, x=cv.getContext("2d"), sc=N/2600, rot=FP.yaw;
+  x.save(); x.clearRect(0,0,N,N); x.fillStyle="#6F8B4A"; x.fillRect(0,0,N,N);
+  x.translate(N/2,N/2); x.rotate(rot); x.scale(sc,sc); x.translate(-FP.x,-FP.z);
+  const b=layoutBounds(L); x.fillStyle = L.kind==="site" ? "#B8B39F" : "#D9CCAA"; x.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);
+  x.strokeStyle="#3B3A30"; x.lineWidth=14; x.strokeRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);
+  const colOf = g => g.shape==="patch" ? null : g.shape==="tree"||g.shape==="bush"||g.shape==="fern" ? "#2F4D2A" : g.shape==="tent" ? "#E9E1C9" : g.cat==="車輛" ? "#3D6FA8" : g.cat==="焚火" ? "#E2612B" : /椅|凳|沙發|床/.test(g.name||"") ? "#F0B43C" : "#6E655A";
+  L.items.forEach(it => { const g0=S.gear[it.gearId]; if(!g0) return; const g=effGear(g0,it); const c=colOf(g); if(!c) return;
+    x.save(); x.translate(it.x,it.y); x.rotate(it.rot*Math.PI/180); x.fillStyle=c;
+    if(g.shape==="tree"||g.shape==="bush"||g.shape==="fern"){ x.beginPath(); x.arc(0,0,Math.max(40,Math.min(g.w,140)/2),0,7); x.fill(); }
+    else if(g.shape==="tent"){ x.globalAlpha=.85; x.fillRect(-g.w/2,-g.d/2,g.w,g.d); x.globalAlpha=1; x.strokeStyle="#5A5444"; x.lineWidth=10; x.strokeRect(-g.w/2,-g.d/2,g.w,g.d); }
+    else x.fillRect(-g.w/2,-g.d/2,g.w,g.d);
+    x.restore(); });
+  x.restore();
+  /* player arrow (always in the middle) and north tick */
+  x.save(); x.translate(N/2,N/2); x.rotate(rot - P.face + Math.PI); x.fillStyle="#FFFFFF"; x.strokeStyle="#1B1B1B"; x.lineWidth=2;
+  x.beginPath(); x.moveTo(0,-9); x.lineTo(6.5,7); x.lineTo(0,3.5); x.lineTo(-6.5,7); x.closePath(); x.fill(); x.stroke(); x.restore();
+  const nx=N/2+Math.sin(-rot)*-(N/2-9), ny=N/2-Math.cos(-rot)*(N/2-9);
+  x.fillStyle="#1B1B1B"; x.beginPath(); x.arc(nx,ny,8,0,7); x.fill(); x.fillStyle="#FFE08A"; x.font="bold 11px system-ui,sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText("N",nx,ny+0.5);
+  const t=new Date(), clk=$("#playClock"); const s=String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0"); if(clk.textContent!==s) clk.textContent=s;
+  const w=$("#playWhere"); const msg = P.sit ? "坐在 "+P.sit.name : P.near ? "可以坐：" + P.near.name : (L.name||""); if(w.textContent!==msg) w.textContent=msg;
+}
+$("#playSit").addEventListener("click", sitDown);
+$("#playJump").addEventListener("click", jump);
+$("#playDrink").addEventListener("click", takeDrink);
+document.addEventListener("keydown", e => { if(!isPlay() || e.target.closest("input,select,textarea")) return;
+  if(e.code==="KeyF"){ sitDown(); e.preventDefault(); } else if(e.code==="KeyT"){ if(P.sit) takeDrink(); e.preventDefault(); } });
+renderer.domElement.addEventListener("wheel", e => { if(!isPlay()) return; P.dist=Math.max(180, Math.min(1100, P.dist*(e.deltaY>0?1.1:0.9))); e.preventDefault(); }, {passive:false});
+$("#optRetro").checked = U.retro;
+$("#optRetro").onchange = e => { U.retro = e.target.checked; try{ localStorage.setItem("campplan.retro", U.retro?"1":"0"); }catch(err){} rebuildScene(); };
+
 /* labels + scale bar each frame */
 const v3 = new THREE.Vector3();
 function updateLabels(cam){
-  if(!U.labels) return; const w=stage.clientWidth, h=stage.clientHeight;
+  if(!U.labels || isPlay()) return; const w=stage.clientWidth, h=stage.clientHeight;
   for(const k in labelEls){ const l=labelEls[k]; v3.set(l.x, U.view==="top"&&U.tab!=="gear" ? l.h : l.h+12, l.z).project(cam);
     const vis = v3.z<1 && v3.z>-1; l.el.style.display = vis?"":"none"; if(vis){ l.el.style.left=((v3.x+1)/2*w)+"px"; l.el.style.top=((1-v3.y)/2*h - (U.view==="top"&&U.tab!=="gear"?0:10))+"px"; } }
 }
@@ -1602,8 +1916,8 @@ function updateScale(){
   $("#scaleBar").style.width = (cm*pxPerCm)+"px"; $("#scaleTxt").textContent = cm>=100 ? (cm/100)+" m" : cm+" cm";
 }
 function loop(){ requestAnimationFrame(loop); fpStep(); if(fires.length) animateFires(performance.now()/1000); if(smokes.length||hotBubbles.length) animateSmoke(performance.now()/1000); if(screensOn) drawMovie(performance.now()/1000); else if(movieVideo && !movieVideo.paused) movieVideo.pause(); if(perCtl.enabled) perCtl.update();
-  const animating = fires.length || smokes.length || hotBubbles.length || screensOn; if(!animating && needsRender<=0) return; if(needsRender>0) needsRender--;
-  const cam=activeCam(); renderer.render(scene, cam); if(cssR){ syncYT(); const live=Object.keys(ytLive).length; if(live){ cssR.render(cssScene, cam); } if(live && scene.background){ stage.style.backgroundColor = "#"+scene.background.getHexString(); scene.background=null; renderer.render(scene, cam); } } updateLabels(cam); updateScale(); }
+  const animating = fires.length || smokes.length || hotBubbles.length || screensOn || isPlay(); if(!animating && needsRender<=0) return; if(needsRender>0) needsRender--;
+  const cam=activeCam(); if(retroOn() && !Object.keys(ytLive).length) retroRender(cam); else renderer.render(scene, cam); if(cssR){ syncYT(); const live=Object.keys(ytLive).length; if(live){ cssR.render(cssScene, cam); } if(live && scene.background){ stage.style.backgroundColor = "#"+scene.background.getHexString(); scene.background=null; renderer.render(scene, cam); } } updateLabels(cam); updateScale(); }
 
 new ResizeObserver(() => resize()).observe(stage);
 ["pointerdown","pointermove","pointerup","wheel","touchmove"].forEach(ev => stage.addEventListener(ev, invalidate, {passive:true, capture:true}));
