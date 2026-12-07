@@ -1,5 +1,5 @@
 {
- "seedVersion": 8,
+ "seedVersion": 9,
  "gear": {
   "g_foldbox55": {
    "cat": "收納",
@@ -1088,6 +1088,424 @@
     ]
    ],
    "notes": "碎石地外圍的泥土邊，依插圖估計"
+  },
+  "g_jsk_road": {
+   "name": "營區車道（水泥）",
+   "cat": "環境",
+   "shape": "patch",
+   "tex": "concrete",
+   "layer": 1,
+   "feather": 40,
+   "w": 2335,
+   "d": 958,
+   "h": 1,
+   "pts": [
+    [
+     -1168,
+     -479
+    ],
+    [
+     386,
+     -454
+    ],
+    [
+     722,
+     -387
+    ],
+    [
+     932,
+     -277
+    ],
+    [
+     1092,
+     -143
+    ],
+    [
+     1142,
+     109
+    ],
+    [
+     1167,
+     382
+    ],
+    [
+     1108,
+     479
+    ],
+    [
+     953,
+     403
+    ],
+    [
+     764,
+     269
+    ],
+    [
+     554,
+     117
+    ],
+    [
+     302,
+     -17
+    ],
+    [
+     8,
+     -101
+    ],
+    [
+     -412,
+     -143
+    ],
+    [
+     -790,
+     -172
+    ],
+    [
+     -1168,
+     -185
+    ]
+   ],
+   "notes": "上方水泥車道，往右下接聯外道路（依空拍照估計）"
+  },
+  "g_jsk_road2": {
+   "name": "聯外道路（右側）",
+   "cat": "環境",
+   "shape": "patch",
+   "tex": "concrete",
+   "layer": 1,
+   "feather": 40,
+   "w": 622,
+   "d": 2940,
+   "h": 1,
+   "pts": [
+    [
+     -311,
+     -1470
+    ],
+    [
+     17,
+     -1470
+    ],
+    [
+     84,
+     -840
+    ],
+    [
+     151,
+     -210
+    ],
+    [
+     202,
+     420
+    ],
+    [
+     261,
+     1050
+    ],
+    [
+     311,
+     1470
+    ],
+    [
+     67,
+     1470
+    ],
+    [
+     25,
+     1050
+    ],
+    [
+     -33,
+     420
+    ],
+    [
+     -117,
+     -210
+    ],
+    [
+     -201,
+     -840
+    ]
+   ],
+   "notes": "1區右側往下的道路（依空拍照估計）"
+  },
+  "g_jsk_slab_shelter": {
+   "name": "雨棚水泥地",
+   "cat": "環境",
+   "shape": "patch",
+   "tex": "concrete",
+   "layer": 2,
+   "feather": 8,
+   "w": 478,
+   "d": 646,
+   "h": 1,
+   "pts": [
+    [
+     -239,
+     -323
+    ],
+    [
+     239,
+     -323
+    ],
+    [
+     239,
+     323
+    ],
+    [
+     -239,
+     323
+    ]
+   ],
+   "notes": "一號專用雨棚下的水泥地（依空拍照估計）"
+  },
+  "g_jsk_slab_walk": {
+   "name": "木屋旁水泥走道",
+   "cat": "環境",
+   "shape": "patch",
+   "tex": "concrete",
+   "layer": 2,
+   "feather": 8,
+   "w": 126,
+   "d": 731,
+   "h": 1,
+   "pts": [
+    [
+     -63,
+     -366
+    ],
+    [
+     63,
+     -366
+    ],
+    [
+     63,
+     365
+    ],
+    [
+     -63,
+     365
+    ]
+   ],
+   "notes": "一號木屋右側的水泥走道（依空拍照估計）"
+  },
+  "g_jsk_slab_a6": {
+   "name": "A6 雨棚水泥地",
+   "cat": "環境",
+   "shape": "patch",
+   "tex": "concrete",
+   "layer": 2,
+   "feather": 8,
+   "w": 348,
+   "d": 357,
+   "h": 1,
+   "pts": [
+    [
+     -174,
+     -179
+    ],
+    [
+     174,
+     -179
+    ],
+    [
+     174,
+     178
+    ],
+    [
+     -174,
+     178
+    ]
+   ],
+   "notes": "A6 雨棚營位的水泥地約 3.5×3.6 m（依空拍照估計）"
+  },
+  "g_jsk_zone1": {
+   "name": "1區（12/26 包區）範圍",
+   "cat": "環境",
+   "shape": "plot",
+   "color": "#E86A6A",
+   "line": "#E04848",
+   "op": 0.08,
+   "w": 2410,
+   "d": 2411,
+   "h": 1,
+   "pts": [
+    [
+     -1205,
+     -1205
+    ],
+    [
+     -609,
+     -1180
+    ],
+    [
+     -189,
+     -1138
+    ],
+    [
+     105,
+     -1054
+    ],
+    [
+     357,
+     -919
+    ],
+    [
+     567,
+     -764
+    ],
+    [
+     756,
+     -629
+    ],
+    [
+     945,
+     -533
+    ],
+    [
+     1046,
+     -264
+    ],
+    [
+     1130,
+     366
+    ],
+    [
+     1189,
+     996
+    ],
+    [
+     1205,
+     1206
+    ],
+    [
+     -1205,
+     1206
+    ]
+   ],
+   "notes": "包區 1 區範圍：左邊石頭線、上方車道、右側道路、下方邊坡（依空拍照估計）"
+  },
+  "g_jsk_b5": {
+   "name": "B5 草地營位",
+   "cat": "環境",
+   "shape": "plot",
+   "color": "#F4E9B8",
+   "w": 550,
+   "d": 550,
+   "h": 1,
+   "notes": "尺寸估計 5.5×5.5 m，位置依空拍照估計"
+  },
+  "g_jsk_b6": {
+   "name": "B6 草地營位",
+   "cat": "環境",
+   "shape": "plot",
+   "color": "#F4E9B8",
+   "w": 550,
+   "d": 550,
+   "h": 1,
+   "notes": "尺寸估計 5.5×5.5 m，位置依空拍照估計"
+  },
+  "g_jsk_b13": {
+   "name": "B13 草地營位",
+   "cat": "環境",
+   "shape": "plot",
+   "color": "#F4E9B8",
+   "w": 660,
+   "d": 550,
+   "h": 1,
+   "notes": "規劃圖標示 6.6×5.5 m，位置依空拍照估計"
+  },
+  "g_jsk_shelter1": {
+   "name": "一號專用雨棚",
+   "cat": "環境",
+   "shape": "pavilion",
+   "roofType": "gable",
+   "color": "#3A3A3A",
+   "roof": "#8C9196",
+   "w": 500,
+   "d": 670,
+   "h": 360,
+   "wall": 270,
+   "overhang": 25,
+   "notes": "木屋北側的灰色鐵皮大雨棚，約 5×6.7 m，高度估計（依空拍照估計）"
+  },
+  "g_jsk_cabin1": {
+   "name": "一號木屋（四人小木屋）",
+   "cat": "環境",
+   "shape": "cabin",
+   "color": "#3B3D3F",
+   "roof": "#2B2D30",
+   "w": 270,
+   "d": 720,
+   "h": 380,
+   "wall": 260,
+   "deck": 150,
+   "notes": "深色長條小木屋，南端有木平台；寬約 2.7 m、長約 7.2 m（含平台 1.5 m），高度估計（依空拍照估計）"
+  },
+  "g_jsk_a6": {
+   "name": "A6 雨棚",
+   "cat": "環境",
+   "shape": "pavilion",
+   "roofType": "hip",
+   "color": "#2A2A2A",
+   "roof": "#2E3135",
+   "w": 330,
+   "d": 330,
+   "h": 300,
+   "wall": 220,
+   "overhang": 25,
+   "table": true,
+   "notes": "黑色四角攢尖雨棚＋野餐桌，約 3.3×3.3 m（依空拍照估計）"
+  },
+  "g_jsk_fridge": {
+   "name": "共用冰箱",
+   "cat": "環境",
+   "shape": "box",
+   "color": "#E9E9E6",
+   "w": 70,
+   "d": 70,
+   "h": 175,
+   "notes": "規劃圖標示在一號木屋旁，位置與尺寸估計"
+  },
+  "g_jsk_recycle": {
+   "name": "回收桶",
+   "cat": "環境",
+   "shape": "box",
+   "color": "#3E4A55",
+   "w": 180,
+   "d": 60,
+   "h": 100,
+   "notes": "車道旁的回收桶，位置依規劃圖與空拍照估計"
+  },
+  "g_jsk_tree_s": {
+   "name": "庭園小樹",
+   "cat": "環境",
+   "shape": "bush",
+   "color": "#4D7A36",
+   "w": 300,
+   "d": 300,
+   "h": 420,
+   "notes": "營位間的小喬木，冠幅約 3 m（依空拍照估計）"
+  },
+  "g_jsk_tree_m": {
+   "name": "庭園樹",
+   "cat": "環境",
+   "shape": "bush",
+   "color": "#3E6B2F",
+   "w": 420,
+   "d": 400,
+   "h": 550,
+   "notes": "冠幅約 4 m 的樹（依空拍照估計）"
+  },
+  "g_jsk_rock": {
+   "name": "石頭",
+   "cat": "環境",
+   "shape": "cylinder",
+   "color": "#8C8A84",
+   "w": 45,
+   "d": 35,
+   "h": 25,
+   "notes": "營位邊界的石頭（依空拍照估計）"
   }
  },
  "layouts": {
@@ -2758,6 +3176,385 @@
     }
    ],
    "updatedAt": "2026-11-10T06:50:00.000Z"
+  },
+  "l_jianshi1": {
+   "kind": "site",
+   "name": "尖石天空小木屋 第一區（空拍估計）",
+   "siteW": 2982,
+   "siteD": 2940,
+   "ground": "grass",
+   "sky": "day",
+   "items": [
+    {
+     "gearId": "g_jsk_road",
+     "x": 1168,
+     "y": 479,
+     "rot": 0,
+     "uid": "j1",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_road2",
+     "x": 2545,
+     "y": 1470,
+     "rot": 0,
+     "uid": "j2",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_slab_shelter",
+     "x": 525,
+     "y": 1533,
+     "rot": 0,
+     "uid": "j3",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_slab_walk",
+     "x": 676,
+     "y": 2222,
+     "rot": 0,
+     "uid": "j4",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_slab_a6",
+     "x": 1426,
+     "y": 2514,
+     "rot": 0,
+     "uid": "j5",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_zone1",
+     "x": 1365,
+     "y": 1524,
+     "rot": 0,
+     "uid": "j6",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_b5",
+     "x": 1890,
+     "y": 1260,
+     "rot": 0,
+     "uid": "j7",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_b6",
+     "x": 1890,
+     "y": 1835,
+     "rot": 0,
+     "uid": "j8",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_b13",
+     "x": 1957,
+     "y": 2486,
+     "rot": 0,
+     "uid": "j9",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_shelter1",
+     "x": 525,
+     "y": 1533,
+     "rot": 0,
+     "uid": "j10",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_cabin1",
+     "x": 470,
+     "y": 2213,
+     "rot": 0,
+     "uid": "j11",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_a6",
+     "x": 1424,
+     "y": 2486,
+     "rot": 0,
+     "uid": "j12",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_fridge",
+     "x": 336,
+     "y": 1260,
+     "rot": 0,
+     "uid": "j13",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_recycle",
+     "x": 1730,
+     "y": 176,
+     "rot": 8,
+     "uid": "j14",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_tree_s",
+     "x": 252,
+     "y": 420,
+     "rot": 0,
+     "uid": "j15",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_tree_s",
+     "x": 231,
+     "y": 1743,
+     "rot": 0,
+     "uid": "j16",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_tree_m",
+     "x": 1281,
+     "y": 2121,
+     "rot": 0,
+     "uid": "j17",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_tree_m",
+     "x": 2402,
+     "y": 1029,
+     "rot": 0,
+     "uid": "j18",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 2528,
+     "y": 1898,
+     "rot": 44,
+     "uid": "j19",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 2268,
+     "y": 1869,
+     "rot": 150,
+     "uid": "j20",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 2751,
+     "y": 168,
+     "rot": 55,
+     "uid": "j21",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 2898,
+     "y": 756,
+     "rot": 120,
+     "uid": "j22",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 2932,
+     "y": 1386,
+     "rot": 176,
+     "uid": "j23",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 2961,
+     "y": 2016,
+     "rot": 45,
+     "uid": "j24",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 2982,
+     "y": 2604,
+     "rot": 80,
+     "uid": "j25",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 1134,
+     "y": 2898,
+     "rot": 60,
+     "uid": "j26",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 420,
+     "y": 2877,
+     "rot": 130,
+     "uid": "j27",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 1974,
+     "y": 2898,
+     "rot": 20,
+     "uid": "j28",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 84,
+     "y": 2856,
+     "rot": 110,
+     "uid": "j29",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 756,
+     "y": 2906,
+     "rot": 150,
+     "uid": "j30",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 1554,
+     "y": 2919,
+     "rot": 40,
+     "uid": "j31",
+     "locked": true
+    },
+    {
+     "gearId": "g_shrub",
+     "x": 2394,
+     "y": 2898,
+     "rot": 0,
+     "uid": "j32",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 160,
+     "y": 819,
+     "rot": 0,
+     "uid": "j33",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 151,
+     "y": 903,
+     "rot": 37,
+     "uid": "j34",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 155,
+     "y": 991,
+     "rot": 74,
+     "uid": "j35",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 164,
+     "y": 1075,
+     "rot": 111,
+     "uid": "j36",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 160,
+     "y": 1159,
+     "rot": 148,
+     "uid": "j37",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 168,
+     "y": 1243,
+     "rot": 5,
+     "uid": "j38",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 172,
+     "y": 1327,
+     "rot": 42,
+     "uid": "j39",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 1218,
+     "y": 2696,
+     "rot": 79,
+     "uid": "j40",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 1323,
+     "y": 2713,
+     "rot": 116,
+     "uid": "j41",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 1428,
+     "y": 2726,
+     "rot": 153,
+     "uid": "j42",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 1533,
+     "y": 2738,
+     "rot": 10,
+     "uid": "j43",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 1625,
+     "y": 2751,
+     "rot": 47,
+     "uid": "j44",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 1953,
+     "y": 2789,
+     "rot": 84,
+     "uid": "j45",
+     "locked": true
+    },
+    {
+     "gearId": "g_jsk_rock",
+     "x": 2192,
+     "y": 2755,
+     "rot": 121,
+     "uid": "j46",
+     "locked": true
+    }
+   ],
+   "updatedAt": "2026-12-07T06:00:00.000Z"
   }
  }
 }

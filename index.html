@@ -307,7 +307,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const CATS = ["帳篷","車輛","寢具","桌椅","廚房","焚火","照明","影音","收納","環境","其他"];
-const SHAPES = {box:"方塊",table:"桌子",chair:"椅子",mattress:"床墊／睡墊",cot:"高腳床（充氣床＋床架）",sofa:"沙發（座墊＋靠背＋扶手）",cylinder:"圓柱（焚火台、水桶）",tree:"樹木（寬＝樹幹直徑）",screen:"投影布幕（寬＝含支架總寬）",slattable:"木條桌（可延伸）",hotpot:"火鍋（含卡式爐）",tent:"帳篷"};
+const SHAPES = {box:"方塊",table:"桌子",chair:"椅子",mattress:"床墊／睡墊",cot:"高腳床（充氣床＋床架）",sofa:"沙發（座墊＋靠背＋扶手）",cylinder:"圓柱（焚火台、水桶）",tree:"樹木（寬＝樹幹直徑）",screen:"投影布幕（寬＝含支架總寬）",slattable:"木條桌（可延伸）",hotpot:"火鍋（含卡式爐）",tent:"帳篷",cabin:"小木屋（含平台）",pavilion:"雨棚（柱子＋屋頂）",plot:"營位框線",patch:"地面區塊",bush:"闊葉樹／灌木",fern:"蕨類",sign:"告示牌"};
 
 /* ---------------- data store: cloud db when available, otherwise this browser ---------------- */
 const S = { gear:{}, layouts:{}, mode:"local", db:null, ready:false };
@@ -1063,6 +1063,69 @@ function makeSign(grp, g, mat){
   const pn=new THREE.Mesh(new THREE.BoxGeometry(w-14,bh-14,1), panel); pn.position.set(0,by,-d*.3-0.6); grp.add(pn);
   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+12,4,d*1.6), wood); roof.position.set(0,h-2,0); grp.add(roof);
 }
+/* ---- campground buildings: roof helper, cabin (tiny house with deck), pavilion (rain shelter on posts), plot (marked pitch) ---- */
+/* roof over a w×d rectangle from height y0 up to y1; kind "hip" (four slopes) or "gable" (ridge along the longer side) */
+function roofGeo(w, d, y0, y1, kind){
+  const X=w/2, Z=d/2, along = d>=w, pos=[];
+  const T=(a,b,c)=>pos.push(...a,...b,...c);
+  const A=[-X,y0,-Z], B=[X,y0,-Z], C=[X,y0,Z], D=[-X,y0,Z];
+  if(kind==="gable"){
+    if(along){ const R1=[0,y1,-Z], R2=[0,y1,Z]; T(A,D,R2); T(A,R2,R1); T(B,R1,R2); T(B,R2,C); T(A,R1,B); T(D,C,R2); }
+    else { const R1=[-X,y1,0], R2=[X,y1,0]; T(A,R1,R2); T(A,R2,B); T(D,C,R2); T(D,R2,R1); T(A,D,R1); T(B,R2,C); }
+  } else {
+    const r = along ? Math.max(0,Z-X) : Math.max(0,X-Z);
+    const R1 = along? [0,y1,-r] : [-r,y1,0], R2 = along? [0,y1,r] : [r,y1,0];
+    if(along){ T(A,D,R2); T(A,R2,R1); T(B,R1,R2); T(B,R2,C); T(A,R1,B); T(D,C,R2); }
+    else { T(A,R1,R2); T(A,R2,B); T(D,C,R2); T(D,R2,R1); T(A,D,R1); T(B,R2,C); }
+  }
+  const geo=new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos,3)); geo.computeVertexNormals(); return geo;
+}
+function roofMat(color, selected){ return new THREE.MeshStandardMaterial({color: color||"#3A3D40", roughness:.6, metalness:.25, side:THREE.DoubleSide, flatShading:true, emissive: selected? new THREE.Color(cssVar("--hi")) : 0x000000, emissiveIntensity: selected? .3:0}); }
+/* cabin: walls g.color, roof g.roof color, deck of g.deck cm at the front (+y side), door + windows; the roof hides with 顯示屋頂 off */
+function makeCabin(grp, g, selected){
+  const {w,d,h}=g, dk=Math.min(g.deck||0, d*0.4), bd=d-dk, wh=g.wall||h*0.62, zc=-dk/2;
+  const wall=new THREE.MeshStandardMaterial({color:g.color||"#3B3B3B", roughness:.8, emissive: selected? new THREE.Color(cssVar("--hi")) : 0x000000, emissiveIntensity: selected? .3:0});
+  const wood=new THREE.MeshStandardMaterial({color:"#8A6440", roughness:.85});
+  const glass=new THREE.MeshStandardMaterial({color:"#9FC3D6", roughness:.15, metalness:.3, emissive:"#3a4a55", emissiveIntensity:.25});
+  const base=new THREE.Mesh(new THREE.BoxGeometry(w-6, 30, bd-6), new THREE.MeshStandardMaterial({color:"#9A968C", roughness:1})); base.position.set(0,15,zc); grp.add(base);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w-10, wh-30, bd-10), wall); body.position.set(0,30+(wh-30)/2,zc); grp.add(body);
+  const fz=zc+bd/2-5;  /* front wall */
+  const door=new THREE.Mesh(new THREE.BoxGeometry(80,190,3), wood); door.position.set(-w*0.18,30+95,fz+1); grp.add(door);
+  const fw=new THREE.Mesh(new THREE.BoxGeometry(Math.min(90,w*0.3),100,3), glass); fw.position.set(w*0.2,30+120,fz+1); grp.add(fw);
+  const nwin=Math.max(1,Math.floor(bd/220));
+  for(let i=0;i<nwin;i++){ const z=zc-bd/2+bd*(i+0.5)/nwin; [-1,1].forEach(s=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(3,90,Math.min(120,bd/nwin*0.5)), glass); m.position.set(s*(w/2-4),30+125,z); grp.add(m); }); }
+  if(dk>0){ const dh=30, deck=new THREE.Mesh(new THREE.BoxGeometry(w-6,6,dk), wood); deck.position.set(0,dh,d/2-dk/2); grp.add(deck);
+    const st=new THREE.Mesh(new THREE.BoxGeometry(w-6,dh-3,dk-4), new THREE.MeshStandardMaterial({color:"#5E4430", roughness:1})); st.position.set(0,(dh-3)/2,d/2-dk/2); grp.add(st);
+    for(let i=0;i<Math.floor(dk/14);i++){ const l=new THREE.Mesh(new THREE.BoxGeometry(w-8,0.6,1.2), new THREE.MeshStandardMaterial({color:"#5E4430"})); l.position.set(0,dh+3.2,d/2-dk+10+i*14); grp.add(l); } }
+  if(U.showRoof){ const r=new THREE.Mesh(roofGeo(w+30, bd+40, wh, h, g.roofType||"gable"), roofMat(g.roof, selected)); r.position.z=zc; grp.add(r);
+    if(g.roofType!=="hip"){ /* gable walls fill the triangle under the ridge */ const sh=new THREE.Shape([new THREE.Vector2(-(w-10)/2,0), new THREE.Vector2((w-10)/2,0), new THREE.Vector2(0,(h-wh)*(w-10)/(w+30))]);
+      [-1,1].forEach(s=>{ const m=new THREE.Mesh(new THREE.ShapeGeometry(sh), wall); m.position.set(0,wh,zc+s*(bd/2-5)); m.material.side=THREE.DoubleSide; grp.add(m); }); } }
+  if(U.view==="top") grp.add(lineLoop(footprint(g), 0.6, "#555"));
+}
+/* pavilion / rain shelter: g.posts corner posts (default 4), roof g.roofType hip|gable, eave height g.wall; floor is left to a ground patch */
+function makePavilion(grp, g, selected){
+  const {w,d,h}=g, eave=g.wall||h*0.72, ov=g.overhang!=null?g.overhang:30, pw=10;
+  const post=new THREE.MeshStandardMaterial({color:g.color||"#2F2F2F", roughness:.7, metalness:.3});
+  const px=w/2-ov-pw/2, pz=d/2-ov-pw/2, nz=d-2*ov>520 ? 3 : 2;
+  [-1,1].forEach(sx=>{ for(let k=0;k<nz;k++){ const z=-pz+2*pz*k/(nz-1); const p=new THREE.Mesh(new THREE.BoxGeometry(pw,eave,pw), post); p.position.set(sx*px,eave/2,z); grp.add(p); } });
+  [-1,1].forEach(s=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(2*px+pw,12,8), post); b.position.set(0,eave-6,s*pz); grp.add(b); const c=new THREE.Mesh(new THREE.BoxGeometry(8,12,2*pz+pw), post); c.position.set(s*px,eave-6,0); grp.add(c); });
+  if(U.showRoof || U.view==="top"){ const r=new THREE.Mesh(roofGeo(w, d, eave, h, g.roofType||"hip"), roofMat(g.roof, selected)); if(U.view==="top"){ r.material.transparent=true; r.material.opacity=.55; r.material.depthWrite=false; } grp.add(r); }
+  if(g.table){ const wood=new THREE.MeshStandardMaterial({color:"#8A6440", roughness:.85}); const t=new THREE.Mesh(new THREE.BoxGeometry(180,5,75), wood); t.position.set(0,72,0); grp.add(t);
+    [-1,1].forEach(s=>{ const l=new THREE.Mesh(new THREE.BoxGeometry(5,70,60), wood); l.position.set(s*80,35,0); grp.add(l); const b=new THREE.Mesh(new THREE.BoxGeometry(180,4,28), wood); b.position.set(0,44,s*62); grp.add(b); }); }
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshBasicMaterial({visible:false})); hit.position.y=h/2; grp.add(hit);
+}
+/* marked pitch (營位): faint fill + dashed rope outline, so a grass site shows its size; walk/drop gear on it freely */
+function makePlot(grp, g, selected){
+  const {w,d}=g, col=new THREE.Color(g.color||"#F4E9B8");
+  const fg = Array.isArray(g.pts) && g.pts.length>2 ? new THREE.ShapeGeometry(new THREE.Shape(g.pts.map(([x,y])=>new THREE.Vector2(x,-y)))) : new THREE.PlaneGeometry(w,d);
+  const fill=new THREE.Mesh(fg, new THREE.MeshBasicMaterial({color:col, transparent:true, opacity: selected? .32 : (g.op||.14), depthWrite:false, side:THREE.DoubleSide}));
+  fill.rotation.x=-Math.PI/2; fill.position.y=0.9; fill.renderOrder=3; grp.add(fill);
+  const pts=footprint(g), seg=[]; for(let i=0;i<pts.length;i++){ const a=pts[i], b=pts[(i+1)%pts.length], L=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.floor(L/40));
+    for(let k=0;k<n;k+=2){ const t0=k/n, t1=Math.min(1,(k+1)/n); seg.push(a[0]+(b[0]-a[0])*t0,1.2,a[1]+(b[1]-a[1])*t0, a[0]+(b[0]-a[0])*t1,1.2,a[1]+(b[1]-a[1])*t1); } }
+  const lg=new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(seg,3));
+  grp.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color: selected? cssVar("--hi") : (g.line||"#FFF6D8")})));
+  if(!g.pts) [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sz])=>{ const s=new THREE.Mesh(new THREE.CylinderGeometry(2,2,30,6), new THREE.MeshStandardMaterial({color:"#E8E2CF"})); s.position.set(sx*w/2,15,sz*d/2); s.userData.noPick=true; grp.add(s); });
+}
 function gearMesh(g, selected, opts){
   const grp = new THREE.Group();
   const real = modelFor(g, opts);
@@ -1092,6 +1155,9 @@ function gearMesh(g, selected, opts){
     case "fern": { makeFern(grp, g, selected, opts && opts.seed); break; }
     case "bush": { makeBush(grp, g, selected, opts && opts.seed); break; }
     case "sign": { makeSign(grp, g, mat); break; }
+    case "cabin": { makeCabin(grp, g, selected); break; }
+    case "pavilion": { makePavilion(grp, g, selected); break; }
+    case "plot": { makePlot(grp, g, selected); break; }
     case "hotpot": { const steel=new THREE.MeshStandardMaterial({color:col, roughness:.35, metalness:.25, emissive: selected? new THREE.Color(cssVar("--hi")) : 0x000000, emissiveIntensity: selected? .3:0});
       const R=w/2, ph=h*0.62, bh=h-ph;
       const burner=new THREE.Mesh(new THREE.CylinderGeometry(R*0.85,R*0.9,bh,32), new THREE.MeshStandardMaterial({color:"#2a2a2a", roughness:.6, metalness:.4})); burner.position.y=bh/2; grp.add(burner);
@@ -1167,7 +1233,12 @@ function groundTexture(kind){
       wrap((dx,dy)=>{ if(px+dx<-10||px+dx>N+10||py+dy<-10||py+dy>N+10) return;
         ctx.strokeStyle = k<.45 ? `rgb(${120+rnd()*40|0},${85+rnd()*25|0},${50+rnd()*15|0})` : k<.8 ? `rgb(${60+rnd()*30|0},${90+rnd()*45|0},${35+rnd()*15|0})` : `rgb(${40+rnd()*20|0},${35+rnd()*15|0},${22+rnd()*10|0})`;
         ctx.lineWidth=1+rnd()*1.5; ctx.beginPath(); ctx.moveTo(px+dx,py+dy); ctx.lineTo(px+dx+Math.cos(a)*l,py+dy+Math.sin(a)*l); ctx.stroke(); }); } }
+  function concrete(ctx){ ctx.fillStyle="#D3CFC6"; ctx.fillRect(0,0,N,N);
+    for(let i=0;i<26;i++){ const px=rnd()*N, py=rnd()*N, r=50+rnd()*160, dk=rnd()<.6;
+      wrap((dx,dy)=>{ const gr=ctx.createRadialGradient(px+dx,py+dy,0,px+dx,py+dy,r); gr.addColorStop(0, dk?"rgba(120,115,105,.07)":"rgba(255,255,250,.1)"); gr.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=gr; ctx.fillRect(px+dx-r,py+dy-r,2*r,2*r); }); }
+    for(let i=0;i<22000;i++){ const px=rnd()*N, py=rnd()*N, l=150+rnd()*80|0; ctx.fillStyle=`rgba(${l},${l-4},${l-10},.18)`; ctx.fillRect(px,py,1+rnd()*1.6,1+rnd()*1.6); } }
   if(kind==="grass") grass(x);
+  else if(kind==="concrete") concrete(x);
   else if(kind==="soil") soil(x);
   else if(kind==="forest") forest(x);
   else if(kind==="gravel") gravel(x);
@@ -1256,7 +1327,7 @@ function buildLayout(L, photo, used, hi){
       else { o.material.dispose(); o.material=movieMaterial(); } const l=new THREE.PointLight(0x9fb8ff,.6,600,1.5); l.position.set(0,o.position.y,60); grp.add(l); screensOn++; } });
     if(g.shape==="patch") return;
     /* locked plants (trees, ferns, grass) are background: no name tag unless selected, so gear and landmarks stay readable */
-    if(it.locked && !sel && (g.shape==="tree" || g.shape==="fern" || g.shape==="bush" || (g.cat==="環境" && /樹|杉|蕨|草|竹|灌木|倒木|落葉/.test(g.name||"")))) return;
+    if(it.locked && !sel && (g.shape==="tree" || g.shape==="fern" || g.shape==="bush" || (g.cat==="環境" && g.shape!=="plot" && /樹|杉|蕨|草|竹|灌木|倒木|落葉|石頭/.test(g.name||"")))) return;
     const el=document.createElement("div"); el.className="lbl"+(isSel(it.uid)?" sel":""); el.innerHTML=`${it.locked&&!RO?"🔒 ":""}${it.fire&&isPit(g)?(it.fire==="smoke"?"🔥💨 ":"🔥 "):""}${it.boil&&g.shape==="hotpot"?"♨️ ":""}${it.on&&g.shape==="screen"?"🎬 ":""}${esc(g.name)}<br><span class="mono">${g.w}×${g.d}</span>`; $("#labels").appendChild(el); labelEls[it.uid]={el, h:g.h+(it.elev||0)+(it.stand&&g.stand?STAND_H:0)+(it.fire&&isPit(g)?Math.min(g.w,g.d)*1.4:0), x:it.x, z:it.y};
   });
 }
@@ -1760,7 +1831,9 @@ let colliders = [];
 function buildColliders(L){
   colliders = [];
   L.items.forEach(it => { const g0=S.gear[it.gearId]; if(!g0) return; const g=effGear(g0,it);
-    if(g.shape==="patch" || g.shape==="tent" || g.shape==="fern") return;
+    if(g.shape==="patch" || g.shape==="tent" || g.shape==="fern" || g.shape==="plot") return;
+    if(g.shape==="pavilion"){ const ov=g.overhang!=null?g.overhang:30, a=it.rot*Math.PI/180, px=g.w/2-ov-5, pz=g.d/2-ov-5, nz=g.d-2*ov>520?3:2;
+      [-1,1].forEach(sx=>{ for(let k=0;k<nz;k++){ const lx=sx*px, lz=-pz+2*pz*k/(nz-1); colliders.push({c:true, x:it.x+lx*Math.cos(a)-lz*Math.sin(a), z:it.y+lx*Math.sin(a)+lz*Math.cos(a), r:8}); } }); return; }
     const top=(it.elev||0)+g.h+(it.stand&&g.stand?STAND_H:0); if(top<25) return;
     if(g.shape==="tree") return colliders.push({c:true, x:it.x, z:it.y, r:Math.max(14,g.w/2)});
     if(g.shape==="bush") return colliders.push({c:true, x:it.x, z:it.y, r:Math.max(15,Math.min(40,g.w*0.06))});
@@ -1877,7 +1950,7 @@ function drawMinimap(){
   x.translate(N/2,N/2); x.rotate(rot); x.scale(sc,sc); x.translate(-FP.x,-FP.z);
   const b=layoutBounds(L); x.fillStyle = L.kind==="site" ? "#B8B39F" : "#D9CCAA"; x.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);
   x.strokeStyle="#3B3A30"; x.lineWidth=14; x.strokeRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);
-  const colOf = g => g.shape==="patch" ? null : g.shape==="tree"||g.shape==="bush"||g.shape==="fern" ? "#2F4D2A" : g.shape==="tent" ? "#E9E1C9" : g.cat==="車輛" ? "#3D6FA8" : g.cat==="焚火" ? "#E2612B" : /椅|凳|沙發|床/.test(g.name||"") ? "#F0B43C" : "#6E655A";
+  const colOf = g => g.shape==="patch" ? (g.tex==="concrete"||g.tex==="gravel" ? "#CFCAC0" : null) : g.shape==="plot" ? null : g.shape==="cabin"||g.shape==="pavilion" ? "#3C3F44" : g.shape==="tree"||g.shape==="bush"||g.shape==="fern" ? "#2F4D2A" : g.shape==="tent" ? "#E9E1C9" : g.cat==="車輛" ? "#3D6FA8" : g.cat==="焚火" ? "#E2612B" : /椅|凳|沙發|床/.test(g.name||"") ? "#F0B43C" : "#6E655A";
   L.items.forEach(it => { const g0=S.gear[it.gearId]; if(!g0) return; const g=effGear(g0,it); const c=colOf(g); if(!c) return;
     x.save(); x.translate(it.x,it.y); x.rotate(it.rot*Math.PI/180); x.fillStyle=c;
     if(g.shape==="tree"||g.shape==="bush"||g.shape==="fern"){ x.beginPath(); x.arc(0,0,Math.max(40,Math.min(g.w,140)/2),0,7); x.fill(); }
