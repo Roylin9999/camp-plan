@@ -699,7 +699,7 @@ body.campPaused #playHud>:not(#panel){visibility:hidden}
 <div class="entries">
 <details name="guide" open><summary><i data-glyph="axe"></i>劈柴與生火</summary><p>走近斧頭按 E，再到柴架抱起原木，立在砧木上。按住 E 舉斧，用 A、D 對準木紋，蓄力後放開，沿裂縫再劈一次。</p><p>分兩趟把半片木柴搬到焚火台，鋪好火絨。長按 E 刮出三次火星，鬆開後再按住吹氣。</p></details>
 <details name="guide"><summary><i data-glyph="pot"></i>備料與烹煮</summary><p>在水槽裝水，打開冰箱拿食材。到桌邊備湯，把鍋端上火架，等湯煮好再盛一碗。離開前，記得取水熄火。</p></details>
-<details name="guide"><summary><i data-glyph="tent"></i>坐下與過夜</summary><p>空手靠近椅子，按 F 坐下，按 T 喝水。按 F 或移動就能起身。靠近主帳按 E，角色會卸下背包，走進帳內休息。熟睡時再按 E 可以提早醒來。</p></details>
+<details name="guide"><summary><i data-glyph="tent"></i>坐下與過夜</summary><p>空手靠近椅子，按 F 坐下，按 T 喝水。按 F 或移動就能起身。靠近主帳按 E，角色會走進帳內休息。熟睡時再按 E 可以提早醒來。</p></details>
 <details name="guide"><summary><i data-glyph="move"></i>移動與駕駛</summary><p>WASD 移動，Shift 跑步，拖曳畫面轉向。按 E 互動，X 換目標，G 放下，V 切換視角，L 開燈。到車門旁按 E 上車，停穩後按 E 下車。空白鍵可跳躍或煞車。</p><p>手機用左搖桿移動，右手滑動轉向。點畫面提示互動，劈柴時按住並左右滑動瞄準。</p></details>
 </div></div>
 <div class="controls">
@@ -12262,45 +12262,76 @@ const heroSkin=(()=>{
  const map={Hips:'pelvis',Spine:'pelvis',Spine1:'torso',Spine2:'torso',Neck:'torso',Head:'head',LeftShoulder:'torso',RightShoulder:'torso',
   LeftArm:['armL','sh','el'],LeftForeArm:['armL','el','hand'],LeftHand:['armL','hand'],RightArm:['armR','sh','el'],RightForeArm:['armR','el','hand'],RightHand:['armR','hand'],
   LeftUpLeg:['legL','hp','kn'],LeftLeg:['legL','kn','ankle'],LeftFoot:['legL','ankle'],RightUpLeg:['legR','hp','kn'],RightLeg:['legR','kn','ankle'],RightFoot:['legR','ankle']};
- const load=k=>cache[k]??=fetch(files[k]).then(r=>{if(!r.ok)throw Error(files[k]);return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>gltf.parse(ab,'',g=>res(build(g.scene)),rej)));
- function build(scene){
+ const load=k=>cache[k]??=fetch(files[k]).then(r=>{if(!r.ok)throw Error(files[k]);return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>gltf.parse(ab,'',g=>res(build(g.scene,k==='f'?164:174)),rej)));
+ function build(scene,height){
   const bones={};scene.traverse(o=>{if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'')]=o;if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.userData.noPick=true}});
-  if(Object.keys(map).some(n=>!bones[n]))throw Error('hero rig');
+  if(Object.keys(map).concat(['LeftHandIndex1','LeftHandPinky1','RightHandIndex1','RightHandPinky1','LeftToeBase','RightToeBase']).some(n=>!bones[n]))throw Error('hero rig');
   const box=new T.Group();box.add(scene);box.userData.noPick=box.userData.keep=true;box.updateMatrixWorld(true);
   const wp=n=>bones[n].getWorldPosition(new V());
   const left=wp('LeftUpLeg').sub(wp('RightUpLeg')).setY(0).normalize(),fwd=new V().crossVectors(left,new V(0,1,0));
-  const legLen=(wp('LeftUpLeg').y+wp('RightUpLeg').y-wp('LeftFoot').y-wp('RightFoot').y)/2;
-  box.rotation.y=-Math.atan2(fwd.x,fwd.z);box.scale.setScalar(84/legLen);box.updateMatrixWorld(true);
+  box.rotation.y=-Math.atan2(fwd.x,fwd.z);box.scale.setScalar(height/Math.max(1e-4,new T.Box3().setFromObject(scene).getSize(new V()).y));box.updateMatrixWorld(true);
   const restQ=b=>b.getWorldQuaternion(new T.Quaternion()),down=new V(0,-1,0),list=[],R0={};
+  const frame=(d,a)=>{const x=d.clone().normalize(),y=a.clone().addScaledVector(x,-a.dot(x)).normalize(),z=new V().crossVectors(x,y);return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))};
   scene.traverse(b=>{if(!b.isBone)return;const name=b.name.replace(/^mixamorig:?/,''),m=map[name];
    const e={b,parent:b.parent.isBone?b.parent:null,rest:restQ(b),fix:new T.Quaternion()};
    if(m){
     const part=Array.isArray(m)?hero[m[0]]:null;e.src=part?part[m[1]]:hero[m];
-    if(Array.isArray(m)&&m[2]){const child=b.children.find(c=>c.isBone);if(child){e.fix.setFromUnitVectors(child.getWorldPosition(new V()).sub(b.getWorldPosition(new V())).normalize(),down);R0[m[0]]=e.fix}}
+    if(Array.isArray(m)&&m[2]){const child=b.children.find(c=>c.isBone);if(child){
+     const d=child.getWorldPosition(new V()).sub(b.getWorldPosition(new V())).normalize(),arm=/Arm/.test(name),L=/^Left/.test(name)?'Left':'Right';
+     // second axis: across the palm (pinky to index) for arms, toward the toes for legs; the hiker has them along +Z
+     const ref=arm?wp(L+'HandPinky1').sub(wp(L+'HandIndex1')):wp(L+'ToeBase').sub(wp(L+'Foot'));
+     e.fix.copy(frame(down,new V(0,0,1))).multiply(frame(d,ref).invert());R0[m[0]]=e.fix}}
     else if(Array.isArray(m)&&/Hand/.test(name))e.fix=R0[m[0]]||e.fix;
    }
    list.push(e)});
   const hips=list.find(e=>e.b===bones.Hips),legsMid=wp('LeftUpLeg').add(wp('RightUpLeg')).multiplyScalar(.5);
-  hips.offset=legsMid.sub(wp('Hips'));hips.lift=(wp('LeftFoot').y+wp('RightFoot').y)/2-10;
+  // Real proportions: the camper keeps its own height, its hips sit a little lower than the hiker's
+  // and two-bone IK puts its ankles and hands where the hiker's are (feet on the ground, hands on the armrest or the axe).
+  hips.offset=legsMid.clone().sub(wp('Hips'));hips.drop=94-legsMid.y;
+  hips.ankleLift=(wp('LeftFoot').y+wp('RightFoot').y)/2-10;
   hips.parentInv=hips.b.parent.matrixWorld.clone().invert();
   hips.baseQ=hips.b.parent.getWorldQuaternion(new T.Quaternion());
-  return {box,list,hips}
+  const S=hips.b.parent.getWorldScale(new V()).x;
+  for(const e of list){
+   e.local=e.b.position.clone();
+   const name=e.b.name.replace(/^mixamorig:?/,''),m=map[name];
+   if(!Array.isArray(m)||!m[2])continue;
+   const kid=e.b.children.find(c=>c.isBone),end=kid?.children.find(c=>c.isBone);if(!kid||!end)continue;
+   if(/(Arm|UpLeg)$/.test(name)&&!/ForeArm$/.test(name))e.ik={limb:m[0],mid:m[2],end:m[0].startsWith('arm')?'hand':'ankle',l1:kid.position.length()*S,l2:end.position.length()*S,dir:kid.position.clone().normalize()};
+   else e.lower={limb:m[0],dir:kid.position.clone().normalize()};
+  }
+  return {box,list,hips,S}
  }
- const q=new T.Quaternion(),rootInv=new T.Quaternion(),rootM=new T.Matrix4(),cur=new Map(),p=new V(),o=new V();
+ const q=new T.Quaternion(),rootInv=new T.Quaternion(),rootM=new T.Matrix4(),cur=new Map(),at=new Map(),limbs={},p=new V(),o=new V(),fix=new T.Quaternion();
+ const rel=(node,out=new V())=>out.setFromMatrixPosition(node.matrixWorld).applyMatrix4(rootM);
  function sync(){
   if(!rig||!rig.box.parent||!hero.root.visible)return;
   hero.root.updateMatrixWorld(true);hero.root.getWorldQuaternion(rootInv).invert();rootM.copy(hero.root.matrixWorld).invert();
-  cur.clear();
+  cur.clear();at.clear();
   for(const e of rig.list){
    const parent=e.parent?cur.get(e.parent):rig.hips.baseQ;
-   if(!e.src){cur.set(e.b,parent.clone().multiply(e.b.quaternion));continue}
+   if(!e.src){cur.set(e.b,parent.clone().multiply(e.b.quaternion));at.set(e.b,at.get(e.parent)?.clone().add(e.local.clone().applyQuaternion(parent).multiplyScalar(rig.S)));continue}
    const want=e.src.getWorldQuaternion(q).premultiply(rootInv).multiply(e.fix).multiply(e.rest);
-   e.b.quaternion.copy(parent).invert().multiply(want);cur.set(e.b,want.clone());
+   let here;
    if(e===rig.hips){
     const s=hero.pelvis.getWorldQuaternion(new T.Quaternion()).premultiply(rootInv);
-    p.setFromMatrixPosition(hero.pelvis.matrixWorld).applyMatrix4(rootM).sub(o.copy(e.offset).applyQuaternion(s));p.y+=e.lift;
-    e.b.position.copy(p.applyMatrix4(e.parentInv))
+    here=rel(hero.pelvis).add(o.set(0,-e.drop,0).applyQuaternion(s)).sub(o.copy(e.offset).applyQuaternion(s));
+    e.b.position.copy(here).applyMatrix4(e.parentInv)
+   }else here=at.get(e.parent).clone().add(e.local.clone().applyQuaternion(parent).multiplyScalar(rig.S));
+   if(e.ik){
+    const part=hero[e.ik.limb],goal=rel(part[e.ik.end]),mid=rel(part[e.ik.mid]);
+    if(e.ik.end==='ankle')goal.addScaledVector(mid.clone().sub(goal).normalize(),rig.hips.ankleLift);
+    const {l1,l2}=e.ik,d=goal.clone().sub(here),dist=Math.min(Math.max(d.length(),.01),l1+l2-.01),u=d.normalize();
+    const along=(l1*l1-l2*l2+dist*dist)/(2*dist),h=Math.sqrt(Math.max(0,l1*l1-along*along));
+    const w=mid.sub(here);w.addScaledVector(u,-w.dot(u));if(w.lengthSq()<1e-6)w.set(0,0,1);w.normalize();
+    const elbow=here.clone().addScaledVector(u,along).addScaledVector(w,h);
+    limbs[e.ik.limb]={elbow,end:here.clone().addScaledVector(u,dist)};
+    want.premultiply(fix.setFromUnitVectors(e.ik.dir.clone().applyQuaternion(want),elbow.clone().sub(here).normalize()))
+   }else if(e.lower&&limbs[e.lower.limb]){
+    const l=limbs[e.lower.limb];
+    want.premultiply(fix.setFromUnitVectors(e.lower.dir.clone().applyQuaternion(want),l.end.clone().sub(here).normalize()))
    }
+   e.b.quaternion.copy(parent).invert().multiply(want);cur.set(e.b,want.clone());at.set(e.b,here)
   }
  }
  function show(r){
@@ -12313,7 +12344,7 @@ const heroSkin=(()=>{
   document.querySelectorAll('[data-hero]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hero===pick));
   if(!gltf)return;load(k).then(r=>{if(want===k)show(r)}).catch(err=>{console.warn('hero',err);if(want===k)show(null)})
  }
- return {use,sync,get pick(){return pick}}
+ return {use,sync,get pick(){return pick},get on(){return !!rig?.box.parent}}
 })();
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-hero]');if(b){heroSkin.use(b.dataset.hero);needsRender=2}});
 
@@ -13290,7 +13321,7 @@ function seatStep(dt){
 }
 function seatPose(dt,s){
  const H=hero,q=s.q,side=s.bagSide,lean=Math.sin(PI*smooth((q-.494)/.486)),rest=smooth((q-.824)/.176);
- const takeOff=smooth((q-.018)/.366),bend=Math.sin(PI*smooth((q-.11)/.46)),reachBag=smooth(q/.155)*(1-smooth((q-.374)/.145));
+ const bare=heroSkin.on,takeOff=smooth((q-.018)/.366),bend=bare?0:Math.sin(PI*smooth((q-.11)/.46)),reachBag=bare?0:smooth(q/.155)*(1-smooth((q-.374)/.145));
  const sag=1.21*Math.sin(PI*sat((q-.824)/.139)),drink=3.18-P.drink;
  const sip=P.drink>0?smooth((drink-.59)/.69)*(1-smooth((drink-1.96)/.72)):0;
  const bottle=P.drink>0?smooth(drink/.59)*(1-smooth((drink-2.68)/.5)):0;
@@ -13511,7 +13542,7 @@ function restFooting(s){
 function sleepPose(dt,s){
  const H=hero,q=s.q,sit=smooth((q-.497)/.166),lay=smooth((q-.656)/.207);
  const pack=smooth((q-.012)/.158),cover=smooth((q-.758)/.173),breath=lay*Math.sin(P.t*1.55);
- const bend=Math.sin(PI*smooth((q-.044)/.15)),step=smooth((q-.401)/.064),contact=smooth((q-.48)/.063);
+ const bend=heroSkin.on?0:Math.sin(PI*smooth((q-.044)/.15)),step=smooth((q-.401)/.064),contact=smooth((q-.48)/.063);
  const hipY=mix(93+step*11-bend*19,23.1,sit),angle=PI*.5*lay;
  H.root.position.y=s.center.y;H.body.position.y+=step*11;
  if(contact>0){
@@ -13541,7 +13572,7 @@ function sleepPose(dt,s){
  const local=H.torso.worldToLocal(point.clone());
  put(H.daypack,local,H.torso.getWorldQuaternion(new T.Quaternion()).invert().multiply(packQ.slerp(rot(s.axis-.22),pack)));
  H.harness.scale.set(1,1,1-.76*pack);H.harness.position.copy(v(0,-15,18.6*H.harness.scale.z).applyQuaternion(H.daypack.quaternion)).add(H.daypack.position);H.harness.quaternion.copy(H.daypack.quaternion);
- const grip=smooth(pack/.27)*(1-smooth((q-.158)/.061));
+ const grip=heroSkin.on?0:smooth(pack/.27)*(1-smooth((q-.158)/.061));
  if(grip)reach(H.armL,point.clone().add(v(0,16,0)),1,grip,v(.63,-.47,-.51));
  const support=smooth((q-.529)/.125)*(1-smooth((q-.68)/.116));
  H.root.updateMatrixWorld(true);
@@ -14097,14 +14128,14 @@ function hud(){
  $('#aimHud').hidden=!c;
  btn.classList.toggle('seated',!!r.seating);
  if(r.sleep){
-   const s=r.sleep,cue=s.mode==='approach'?'走到帳篷入口':s.mode==='enter'?(s.q<.23?'卸下背包':s.q<.5?'走進帳篷':s.q<.77?'慢慢躺下':'拉好睡袋'):s.mode==='asleep'?'睡眠中 · E 提早醒來':s.q>.65?'醒來伸展':s.q>.3?'坐起來':'背起背包';
+   const s=r.sleep,cue=s.mode==='approach'?'走到帳篷入口':s.mode==='enter'?(s.q<.23?(heroSkin.on?'走向帳篷':'卸下背包'):s.q<.5?'走進帳篷':s.q<.77?'慢慢躺下':'拉好睡袋'):s.mode==='asleep'?'睡眠中 · E 提早醒來':s.q>.65?'醒來伸展':s.q>.3?'坐起來':heroSkin.on?'起身':'背起背包';
    btn.textContent=cue;btn.hidden=false;btn.classList.remove('ready');
    for(const id of ['#trailHelp','#beacon','#task','#cycle','#playJump','#playSit','#playDrink','#setDown','#lamp'])$(id).hidden=true;
    return
  }
  if(r.seating){
    const s=r.seating,rest=s.mode==='rest';
-   const cue=s.mode==='approach'?'走到椅前':rest?(P.drink>0?'喝水中':(coarse.matches?'起身':'E　起身')):s.mode==='stand'?(s.q>.48?'起身':'背起背包'):(s.q<.48?'卸下背包':'坐下');
+   const cue=s.mode==='approach'?'走到椅前':rest?(P.drink>0?'喝水中':(coarse.matches?'起身':'E　起身')):s.mode==='stand'?(s.q>.48||heroSkin.on?'起身':'背起背包'):(s.q<.48&&!heroSkin.on?'卸下背包':'坐下');
    if(btn.textContent!==cue)btn.textContent=cue;
    btn.hidden=false;btn.classList.toggle('ready',rest&&!P.drink);
    for(const id of ['#trailHelp','#beacon','#task','#cycle','#playJump','#playSit','#setDown','#lamp'])$(id).hidden=true;
