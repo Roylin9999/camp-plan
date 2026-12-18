@@ -1,4 +1,3 @@
-// Needs: npm i @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer
 // node fit.mjs in.glb out.glb <rotYdeg> <axis:w|d|h> <target_cm> [decoded_preview.glb]
 // Uniformly scales to metres so the chosen axis equals target, centres X/Z, floor at y=0, front to -Z after rotation.
 import { NodeIO } from '@gltf-transform/core';
@@ -28,6 +27,7 @@ for (const m of doc.getRoot().listMeshes()) transformMesh(m, T);
 b = getBounds(scene); ext = [0,1,2].map(i => +(100*(b.max[i]-b.min[i])).toFixed(1));
 console.log(JSON.stringify({w:ext[0],h:ext[1],d:ext[2]}));
 for (const n of doc.getRoot().listMaterials()) { if (!process.env.KEEP_NAMES) n.setName('keep_' + (n.getName()||'mat')); n.setDoubleSided(true); }
+if (process.env.TEX_JPEG) { const fs = await import('fs'); const t = doc.getRoot().listMaterials().find(m => m.getBaseColorTexture())?.getBaseColorTexture(); if (t) t.setImage(new Uint8Array(fs.readFileSync(process.env.TEX_JPEG))).setMimeType('image/jpeg').setURI('base.jpg'); }
 await doc.transform(dedup(), prune());
 if (prev) { doc.createExtension(EXTMeshoptCompression).dispose(); await io.write(prev, doc); }
 await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
