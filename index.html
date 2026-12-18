@@ -5958,6 +5958,7 @@ body.campPaused #playHud>:not(#panel){visibility:hidden}
 
 
 
+<script src="vendor/meshopt_decoder.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
@@ -10123,6 +10124,7 @@ function tentShell(g, opacity){
 }
 /* real 3D models (.glb) — scaled to the gear's exact W×D×H */
 const modelCache = {}; const gltf = THREE.GLTFLoader ? new THREE.GLTFLoader() : null;
+if(gltf && window.MeshoptDecoder) gltf.setMeshoptDecoder(window.MeshoptDecoder); /* Tripo models are meshopt-compressed */
 /* Fetch a .glb or an embedded-buffer .gltf (JSON) and parse it without any data: URL fetches. */
 async function loadModel(url){
   const ab = embedded[url]?Uint8Array.from(atob(embedded[url]), c=>c.charCodeAt(0)).buffer:await (await fetch(url)).arrayBuffer();
