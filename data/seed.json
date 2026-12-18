@@ -1,5 +1,5 @@
 {
- "seedVersion": 9,
+ "seedVersion": 10,
  "gear": {
   "g_foldbox55": {
    "cat": "收納",
@@ -1568,6 +1568,75 @@
    ],
    "notes": "ZANE ARTS GIGI-1（ギギ1）：約 500×400×220 cm，底部為變形八角形。中央主柱 220 cm＋左右兩支 100 cm 延伸桿撐起側邊，裙邊一圈。前門可拉鍊開關（亦可用別售營柱撐成門簾）。無內帳。重 4.5 kg。沙米色。",
    "model": "models/g_gigi1.glb"
+  },
+  "g_pet_bubble": {
+   "name": "Bubble（邊境牧羊犬）",
+   "cat": "寵物",
+   "shape": "box",
+   "w": 33,
+   "d": 95,
+   "h": 72,
+   "color": "#1E1E1E",
+   "model": "models/g_pet_bubble.glb",
+   "notes": "黑白邊境牧羊犬 Bubble。編輯模式放在哪裡，遊玩時就以那裡為家到處跑，偶爾跑來找你。",
+   "pet": {
+    "model": "models/pet_bubble.glb",
+    "speed": 115,
+    "run": 0.35,
+    "follow": 0.3,
+    "roam": 650,
+    "rest": [
+     1,
+     4
+    ],
+    "turn": 3.4,
+    "rate": 1
+   }
+  },
+  "g_pet_darwin": {
+   "name": "達爾文（虎斑白貓）",
+   "cat": "寵物",
+   "shape": "box",
+   "w": 46,
+   "d": 15,
+   "h": 40,
+   "color": "#E8E2D8",
+   "model": "models/g_pet_darwin.glb",
+   "notes": "白底棕虎斑貓達爾文。遊玩時會在擺放位置附近散步、停下來東看西看。",
+   "pet": {
+    "model": "models/pet_darwin.glb",
+    "speed": 70,
+    "run": 0.2,
+    "roam": 420,
+    "rest": [
+     2,
+     7
+    ],
+    "turn": 3,
+    "rate": 1
+   }
+  },
+  "g_pet_soda": {
+   "name": "蘇打餅（蘇卡達象龜）",
+   "cat": "寵物",
+   "shape": "box",
+   "w": 25,
+   "d": 16,
+   "h": 15.5,
+   "color": "#8A6A44",
+   "model": "models/g_pet_soda.glb",
+   "notes": "小蘇卡達象龜蘇打餅。遊玩時慢慢在附近爬來爬去。",
+   "pet": {
+    "model": "models/pet_soda.glb",
+    "speed": 9,
+    "roam": 160,
+    "rest": [
+     3,
+     9
+    ],
+    "turn": 1,
+    "rate": 1.2
+   }
   }
  },
  "layouts": {

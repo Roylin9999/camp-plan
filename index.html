@@ -119,6 +119,7 @@ body.driving #playHud #stash{font:600 17px monospace;top:94px}
 #campMenu h2{font-size:26px;letter-spacing:.08em;margin:7px 0 11px}
 #campMenu p{font-size:13px;line-height:1.76;color:#dce5dd;margin:10px 0;text-align:justify}
 #campMenu .subtle{font-size:11px;color:#b4bfb7;margin-bottom:0}
+#campMenu .trailMenu>[aria-pressed=true]{background:#f3d9a8;color:#17201b;border-color:#e9a454}
 #campMenu .trailMenu{display:grid;grid-template-columns:1fr 1fr;position:static;margin-top:19px;text-align:center;gap:7px}
 #campMenu .trailMenu>*{min-height:39px;background:#ffffff0e;border:1px solid #f4f3d426;letter-spacing:.06em;border-radius:8px;text-align:center}
 #campMenu .trailMenu>*:hover,#playHud #pauseBtn:hover{background:#456251}
@@ -704,6 +705,7 @@ body.campPaused #playHud>:not(#panel){visibility:hidden}
 <div class="controls">
 <h2>遊玩設定</h2><div class="trailMenu">
 <select class="lightPicker" aria-label="營地時段"></select><button class="quality"></button>
+<button data-hero="m" aria-pressed="false">角色・男生</button><button data-hero="f" aria-pressed="false">角色・女生</button>
 <button id="angle">切換第一人稱</button><button id="angleSide">切換近鏡方向</button>
 <button id="sfx">關閉音效</button><button id="mapToggle">隱藏地圖</button>
 <button id="clean">隱藏介面</button><button id="resetCamp">重新遊玩</button>
@@ -5966,7 +5968,7 @@ const embedded={"models/g_atarp_v2.glb":"Z2xURgIAAAD0eQAAkBkAAEpTT057InNjZW5lIjo
 const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-const CATS = ["帳篷","車輛","寢具","桌椅","廚房","焚火","照明","影音","收納","環境","其他"];
+const CATS = ["帳篷","車輛","寢具","桌椅","廚房","焚火","照明","影音","收納","環境","寵物","其他"];
 const SHAPES = {box:"方塊",table:"桌子",chair:"椅子",mattress:"床墊／睡墊",cot:"高腳床（充氣床＋床架）",sofa:"沙發（座墊＋靠背＋扶手）",cylinder:"圓柱（焚火台、水桶）",tree:"樹木（寬＝樹幹直徑）",screen:"投影布幕（寬＝含支架總寬）",slattable:"木條桌（可延伸）",hotpot:"火鍋（含卡式爐）",tent:"帳篷",cabin:"小木屋（含平台）",pavilion:"雨棚（柱子＋屋頂）",plot:"營位框線",patch:"地面區塊",bush:"闊葉樹／灌木",fern:"蕨類",sign:"告示牌"};
 
 /* ---------------- data store: cloud db when available, otherwise this browser ---------------- */
@@ -12251,6 +12253,144 @@ function hiker(){
 
 T.ColorManagement.legacyMode=false;
 const hero=hiker();hero.root.traverse(o=>{if(o.isMesh&&!o.userData.decal){o.castShadow=true;o.receiveShadow=true}});
+// Player look: a Tripo-modelled camper (male or female) whose skeleton copies the procedural hiker every frame,
+// so walking, chopping, sitting, sleeping and driving keep working. The hiker's own meshes are hidden while it is shown.
+const heroBody=[];{const keep=new Set();hero.drink.traverse(o=>keep.add(o));hero.root.traverse(o=>{if(o.isMesh&&!o.userData.decal&&!keep.has(o))heroBody.push(o)})}
+const heroSkin=(()=>{
+ const files={m:'models/hiker_m.glb',f:'models/hiker_f.glb'},cache={};
+ let pick=(()=>{try{return localStorage.getItem('campHero')==='f'?'f':'m'}catch{return 'm'}})(),rig=null,want=null;
+ const map={Hips:'pelvis',Spine:'pelvis',Spine1:'torso',Spine2:'torso',Neck:'torso',Head:'head',LeftShoulder:'torso',RightShoulder:'torso',
+  LeftArm:['armL','sh','el'],LeftForeArm:['armL','el','hand'],LeftHand:['armL','hand'],RightArm:['armR','sh','el'],RightForeArm:['armR','el','hand'],RightHand:['armR','hand'],
+  LeftUpLeg:['legL','hp','kn'],LeftLeg:['legL','kn','ankle'],LeftFoot:['legL','ankle'],RightUpLeg:['legR','hp','kn'],RightLeg:['legR','kn','ankle'],RightFoot:['legR','ankle']};
+ const load=k=>cache[k]??=fetch(files[k]).then(r=>{if(!r.ok)throw Error(files[k]);return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>gltf.parse(ab,'',g=>res(build(g.scene)),rej)));
+ function build(scene){
+  const bones={};scene.traverse(o=>{if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'')]=o;if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.userData.noPick=true}});
+  if(Object.keys(map).some(n=>!bones[n]))throw Error('hero rig');
+  const box=new T.Group();box.add(scene);box.userData.noPick=box.userData.keep=true;box.updateMatrixWorld(true);
+  const wp=n=>bones[n].getWorldPosition(new V());
+  const left=wp('LeftUpLeg').sub(wp('RightUpLeg')).setY(0).normalize(),fwd=new V().crossVectors(left,new V(0,1,0));
+  const legLen=(wp('LeftUpLeg').y+wp('RightUpLeg').y-wp('LeftFoot').y-wp('RightFoot').y)/2;
+  box.rotation.y=-Math.atan2(fwd.x,fwd.z);box.scale.setScalar(84/legLen);box.updateMatrixWorld(true);
+  const restQ=b=>b.getWorldQuaternion(new T.Quaternion()),down=new V(0,-1,0),list=[],R0={};
+  scene.traverse(b=>{if(!b.isBone)return;const name=b.name.replace(/^mixamorig:?/,''),m=map[name];
+   const e={b,parent:b.parent.isBone?b.parent:null,rest:restQ(b),fix:new T.Quaternion()};
+   if(m){
+    const part=Array.isArray(m)?hero[m[0]]:null;e.src=part?part[m[1]]:hero[m];
+    if(Array.isArray(m)&&m[2]){const child=b.children.find(c=>c.isBone);if(child){e.fix.setFromUnitVectors(child.getWorldPosition(new V()).sub(b.getWorldPosition(new V())).normalize(),down);R0[m[0]]=e.fix}}
+    else if(Array.isArray(m)&&/Hand/.test(name))e.fix=R0[m[0]]||e.fix;
+   }
+   list.push(e)});
+  const hips=list.find(e=>e.b===bones.Hips),legsMid=wp('LeftUpLeg').add(wp('RightUpLeg')).multiplyScalar(.5);
+  hips.offset=legsMid.sub(wp('Hips'));hips.lift=(wp('LeftFoot').y+wp('RightFoot').y)/2-10;
+  hips.parentInv=hips.b.parent.matrixWorld.clone().invert();
+  hips.baseQ=hips.b.parent.getWorldQuaternion(new T.Quaternion());
+  return {box,list,hips}
+ }
+ const q=new T.Quaternion(),rootInv=new T.Quaternion(),rootM=new T.Matrix4(),cur=new Map(),p=new V(),o=new V();
+ function sync(){
+  if(!rig||!rig.box.parent||!hero.root.visible)return;
+  hero.root.updateMatrixWorld(true);hero.root.getWorldQuaternion(rootInv).invert();rootM.copy(hero.root.matrixWorld).invert();
+  cur.clear();
+  for(const e of rig.list){
+   const parent=e.parent?cur.get(e.parent):rig.hips.baseQ;
+   if(!e.src){cur.set(e.b,parent.clone().multiply(e.b.quaternion));continue}
+   const want=e.src.getWorldQuaternion(q).premultiply(rootInv).multiply(e.fix).multiply(e.rest);
+   e.b.quaternion.copy(parent).invert().multiply(want);cur.set(e.b,want.clone());
+   if(e===rig.hips){
+    const s=hero.pelvis.getWorldQuaternion(new T.Quaternion()).premultiply(rootInv);
+    p.setFromMatrixPosition(hero.pelvis.matrixWorld).applyMatrix4(rootM).sub(o.copy(e.offset).applyQuaternion(s));p.y+=e.lift;
+    e.b.position.copy(p.applyMatrix4(e.parentInv))
+   }
+  }
+ }
+ function show(r){
+  if(rig?.box.parent)rig.box.parent.remove(rig.box);rig=r;
+  if(r){hero.root.add(r.box);for(const m of heroBody)m.visible=false}else for(const m of heroBody)m.visible=true;
+  document.querySelectorAll('[data-hero]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hero===pick))
+ }
+ function use(k=pick){
+  pick=k;try{localStorage.setItem('campHero',k)}catch{}want=k;
+  document.querySelectorAll('[data-hero]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hero===pick));
+  if(!gltf)return;load(k).then(r=>{if(want===k)show(r)}).catch(err=>{console.warn('hero',err);if(want===k)show(null)})
+ }
+ return {use,sync,get pick(){return pick}}
+})();
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-hero]');if(b){heroSkin.use(b.dataset.hero);needsRender=2}});
+
+// Pets: gear with a `pet` entry stands still in the editor and wanders around the camp in play mode.
+const Pets=(()=>{
+ const live=new Map(),files={};
+ const load=url=>(files[url]??=fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.arrayBuffer()})).then(ab=>new Promise((res,rej)=>gltf.parse(ab.slice(0),'',res,rej)));
+ function blocked(x,z,r){
+  for(const c of colliders){
+   if(c.c){if(Math.hypot(x-c.x,z-c.z)<c.r+r)return true;continue}
+   const dx=x-c.x,dz=z-c.z,ca=Math.cos(c.a),sa=Math.sin(c.a);
+   if(Math.abs(dx*ca+dz*sa)<c.hw+r&&Math.abs(-dx*sa+dz*ca)<c.hd+r)return true
+  }
+  return false
+ }
+ function spawn(it,g){
+  const s={it,g,pet:g.pet,x:it.x,z:it.y,home:{x:it.x,z:it.y},yaw:-it.rot*Math.PI/180,goal:null,wait:.5+Math.random()*2,speed:0,o:null};
+  live.set(it.uid,s);
+  load(g.pet.model).then(gl=>{
+   if(live.get(it.uid)!==s)return;
+   const sc=gl.scene,o=new T.Group(),inner=new T.Group();inner.add(sc);o.add(inner);
+   sc.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false}m.userData.noPick=true});
+   sc.updateMatrixWorld(true);
+   let head=null,spine=null;sc.traverse(b=>{if(b.isBone){if(/Head_0$/.test(b.name))head=b;if(/Spine_0$/.test(b.name))spine=b}});
+   if(head&&spine){const f=head.getWorldPosition(new V()).sub(spine.getWorldPosition(new V()));inner.rotation.y=-Math.atan2(f.x,f.z)}
+   const size=new T.Box3().setFromObject(sc).getSize(new V());inner.scale.setScalar(g.h/Math.max(size.y,1e-4));
+   s.mixer=new T.AnimationMixer(sc);s.walk=gl.animations[0]?s.mixer.clipAction(gl.animations[0]).play():null;
+   if(s.walk)s.walk.time=Math.random()*gl.animations[0].duration;
+   s.o=o;o.userData.noPick=true;o.position.set(s.x,0,s.z);o.rotation.y=s.yaw
+  }).catch(err=>console.warn('pet',err));
+ }
+ function plan(s){
+  const R=s.pet.roam||500,p={x:FP.x,z:FP.z};
+  if(s.pet.follow&&Math.random()<s.pet.follow&&Math.hypot(p.x-s.home.x,p.z-s.home.z)<R*2.5){
+   const a=Math.random()*TAU;s.goal={x:p.x+Math.sin(a)*90,z:p.z+Math.cos(a)*90};s.run=Math.hypot(p.x-s.x,p.z-s.z)>300;return
+  }
+  for(let k=0;k<10;k++){
+   const a=Math.random()*TAU,d=R*Math.sqrt(Math.random()),x=s.home.x+Math.sin(a)*d,z=s.home.z+Math.cos(a)*d;
+   if(!blocked(x,z,15)){s.goal={x,z};s.run=s.pet.run&&Math.random()<s.pet.run;return}
+  }
+  s.wait=1
+ }
+ function step(dt){
+  const L=runState?.layout;if(!L||!isPlay())return;
+  const seen=new Set();
+  for(const it of L.items){
+   const g=S.gear[it.gearId];if(!g?.pet||it.removed)continue;seen.add(it.uid);
+   if(!live.has(it.uid))spawn(it,g);
+   const grp=itemGroups[it.uid];if(grp&&live.get(it.uid).o)grp.visible=false;
+  }
+  for(const [uid,s] of live)if(!seen.has(uid)){s.o?.parent?.remove(s.o);live.delete(uid)}
+  for(const s of live.values()){
+   if(!s.o)continue;if(s.o.parent!==world)world.add(s.o);
+   const pet=s.pet,top=pet.speed*(s.run?1.9:1);
+   if(s.wait>0){s.wait-=dt;s.speed=Math.max(0,s.speed-top*dt*2.5)}
+   else if(!s.goal)plan(s);
+   else{
+    const dx=s.goal.x-s.x,dz=s.goal.z-s.z,d=Math.hypot(dx,dz);
+    if(d<18){s.goal=null;s.wait=(pet.rest||[1,4])[0]+Math.random()*((pet.rest||[1,4])[1]-(pet.rest||[1,4])[0])}
+    else{
+     const turn=Math.atan2(Math.sin(Math.atan2(dx,dz)-s.yaw),Math.cos(Math.atan2(dx,dz)-s.yaw));
+     s.yaw+=Math.sign(turn)*Math.min(Math.abs(turn),(pet.turn||3)*dt);
+     s.speed=Math.min(top*Math.max(.25,Math.cos(turn)),s.speed+top*dt*2,d*2);
+    }
+   }
+   if(s.speed>0){
+    const nx=s.x+Math.sin(s.yaw)*s.speed*dt,nz=s.z+Math.cos(s.yaw)*s.speed*dt;
+    if(blocked(nx,nz,10)&&!blocked(s.x,s.z,10)){s.goal=null;s.wait=.4;s.speed=0}else{s.x=nx;s.z=nz}
+   }
+   s.o.position.set(s.x,0,s.z);s.o.rotation.y=s.yaw;
+   if(s.walk){const k=Math.min(1,s.speed/(pet.speed*.35));s.walk.setEffectiveWeight(k);s.walk.timeScale=(pet.rate||1)*Math.max(.3,s.speed/pet.speed)}
+   s.mixer?.update(dt)
+  }
+ }
+ function clear(){for(const s of live.values())s.o?.parent?.remove(s.o);live.clear()}
+ return {step,clear}
+})();
 // Scene authoring. The sandbox works on a private copy of the current layout.
 const toolsCatalog={
  g_field_axe:{name:'劈柴斧',shape:'box',cat:'其他',w:63,d:24,h:58,color:'#A27842',role:'axe'},
@@ -12409,7 +12549,7 @@ function startRun(){
   P.ready=false;P.sit=null;P.near=null;P.vy=0;P.y=0;P.drink=0;P.speed=0;chase=null;
   hero.root.visible=true;heldAxe.visible=heldTorch.visible=false;
   document.body.classList.remove('driving');$('#playSit').hidden=false;$('#playJump').hidden=false;
-  Wild.init(runState);$('#prompt').textContent='探索營地';$('#stash').textContent='';$('#beacon').hidden=true;
+  Wild.init(runState);heroSkin.use();$('#prompt').textContent='探索營地';$('#stash').textContent='';$('#beacon').hidden=true;
 }
 function stopRun(){Wild.stop();
   if(engine){engine.osc.stop();engine=null}
@@ -13929,7 +14069,7 @@ function mount(){
 function stop(){
  if(!r)return;dropKeys();document.body.classList.remove('campPaused');$('#panel').hidden=true;
  if(r.sleep?.tent)r.sleep.tent.visible=true;$('#sleepFade').hidden=true;$('#sleepFade').style.opacity=0;document.body.classList.remove('sleeping');
- canopyRange.value=0;scene.remove(r.fx);disposeObj(r.fx);m.spark.dispose();r=null;hero.body.position.z=0;hero.body.rotation.set(0,0,0)
+ canopyRange.value=0;Pets.clear();scene.remove(r.fx);disposeObj(r.fx);m.spark.dispose();r=null;hero.body.position.z=0;hero.body.rotation.set(0,0,0)
 }
 function tick(dt){
  if(!r||r.paused||overview||dt<.00001)return;
@@ -13944,7 +14084,7 @@ function tick(dt){
  for(const b of r.dust){b.age+=dt;const u=b.age/1.4;b.o.visible=u<=1;
   if(b.o.visible){b.o.position.x+=dt*30;b.o.position.y+=dt*39;b.o.scale.setScalar(35+u*101);b.o.material.opacity=.21*Math.sin(u*PI)}
  }
- dynamics(dt);pose(dt);camera(dt);hud();drawMinimap()
+ dynamics(dt);pose(dt);heroSkin.sync();Pets.step(dt);camera(dt);hud();drawMinimap()
 }
 
 
@@ -14065,7 +14205,7 @@ const P = {y:0, vy:0, face:0, speed:0, phase:0, sit:null, drink:0, dist:367, rea
 let colliders = [];
 function buildColliders(L){
   colliders = [];
-  L.items.forEach(it => {if(role(it)==="spawn")return; const g0=S.gear[it.gearId]; if(!g0) return; const g=effGear(g0,it);
+  L.items.forEach(it => {if(role(it)==="spawn")return; const g0=S.gear[it.gearId]; if(!g0||g0.pet) return; const g=effGear(g0,it);
     if(g.shape==="patch" || g.shape==="tent" || g.shape==="fern" || g.shape==="plot") return;
     if(g.shape==="pavilion"){ if(g.table)colliders.push({c:false,x:it.x,z:it.y,hw:85,hd:74,a:it.rot*Math.PI/180,top:72});const ov=g.overhang!=null?g.overhang:30, a=it.rot*Math.PI/180, px=g.w/2-ov-5, pz=g.d/2-ov-5, nz=g.d-2*ov>520?3:2;
       [-1,1].forEach(sx=>{ for(let k=0;k<nz;k++){ const lx=sx*px, lz=-pz+2*pz*k/(nz-1); colliders.push({c:true, x:it.x+lx*Math.cos(a)-lz*Math.sin(a), z:it.y+lx*Math.sin(a)+lz*Math.cos(a), r:8}); } }); return; }
