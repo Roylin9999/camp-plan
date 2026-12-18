@@ -2,7 +2,7 @@
 // Uniformly scales to metres so the chosen axis equals target, centres X/Z, floor at y=0, front to -Z after rotation.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
-import { meshopt, dedup, prune, weld, getBounds, flatten, transformMesh } from '@gltf-transform/functions';
+import { textureCompress, meshopt, dedup, prune, weld, getBounds, flatten, transformMesh } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
 await MeshoptDecoder.ready; await MeshoptEncoder.ready;
@@ -29,6 +29,7 @@ console.log(JSON.stringify({w:ext[0],h:ext[1],d:ext[2]}));
 for (const n of doc.getRoot().listMaterials()) { if (!process.env.KEEP_NAMES) n.setName('keep_' + (n.getName()||'mat')); n.setDoubleSided(true); }
 if (process.env.TEX_JPEG) { const fs = await import('fs'); const t = doc.getRoot().listMaterials().find(m => m.getBaseColorTexture())?.getBaseColorTexture(); if (t) t.setImage(new Uint8Array(fs.readFileSync(process.env.TEX_JPEG))).setMimeType('image/jpeg').setURI('base.jpg'); }
 await doc.transform(dedup(), prune());
+if (process.env.JPEG_ALL) { const sharp = (await import('sharp')).default; await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'jpeg', quality: 85 })); }
 if (prev) { doc.createExtension(EXTMeshoptCompression).dispose(); await io.write(prev, doc); }
 await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
 await io.write(out, doc);
