@@ -6069,7 +6069,8 @@ async function fbSyncSeed(fs){
   Object.entries(j.gear||{}).forEach(([k,v]) => { if(!haveGear.has(k)) writes.push(["gear",k,v]); });
   if(gearSnap.empty) Object.entries(loc.gear||{}).forEach(([k,v]) => { if(!(j.gear||{})[k]) writes.push(["gear",k,v]); });
   const have = new Set(laySnap.docs.map(d=>d.id));
-  const lays = laySnap.empty ? {...(j.layouts||{}), ...(loc.layouts||{})} : (j.layouts||{});
+  /* seed layouts only fill an empty cloud: scenes Roy deleted must not come back */
+  const lays = laySnap.empty ? {...(j.layouts||{}), ...(loc.layouts||{})} : {};
   Object.entries(lays).forEach(([k,v]) => { if(!have.has(k)) writes.push(["layouts",k,v]); });
   for(let i=0;i<writes.length;i+=400){ const b = fs.batch(); writes.slice(i,i+400).forEach(([c,k,v]) => b.set(fs.collection(c).doc(k), JSON.parse(JSON.stringify(v)))); await b.commit(); }
   await fs.collection("meta").doc("seed").set({v:sv});
@@ -6080,7 +6081,7 @@ async function fbUploadLocal(fs){
   let loc = {}; try{ loc = JSON.parse(localStorage.getItem("campplan.v1")||"{}"); }catch(e){}
   const snap = await fs.collection("layouts").get(); const cloud = {}; snap.docs.forEach(d => cloud[d.id] = d.data());
   const t = x => Date.parse((x && x.updatedAt) || 0) || 0;
-  const writes = Object.entries(loc.layouts||{}).filter(([k,v]) => !cloud[k] || t(v) > t(cloud[k]));
+  const writes = Object.entries(loc.layouts||{}).filter(([k,v]) => cloud[k] && t(v) > t(cloud[k]));
   if(writes.length){ const b = fs.batch(); writes.forEach(([k,v]) => b.set(fs.collection("layouts").doc(k), JSON.parse(JSON.stringify(v)))); await b.commit(); }
   localStorage.setItem("campplan.uploaded", "1");
 }
@@ -12307,8 +12308,8 @@ function authorSetup(){
   if(!RO&&!U.layoutId&&S.layouts.l_field_demo)U.layoutId='l_field_demo';
   try{U.demoDeleted=localStorage.getItem("campalpine2.demoDeleted")==="1"}catch{}
   for(const [id,g] of Object.entries(toolsCatalog))if(!S.gear[id])S.gear[id]={...g};
-  if(!RO&&(S.mode==='local'||(S.mode==='db'&&S.ready))&&!S.layouts.l_field_demo&&S.layouts.l_jianshi1&&!U.demoMade&&(!U.demoDeleted||demoOnly)){U.demoMade=true;
-    S.layouts.l_field_demo=demoScene();if(!U.layoutId||demoOnly)U.layoutId='l_field_demo';if(S.mode==='db')saveLayout('l_field_demo');else lsSave();
+  if(!RO&&S.mode==='local'&&!S.layouts.l_field_demo&&S.layouts.l_jianshi1&&!U.demoMade&&(!U.demoDeleted||demoOnly)){U.demoMade=true;
+    S.layouts.l_field_demo=demoScene();if(!U.layoutId||demoOnly)U.layoutId='l_field_demo';lsSave();
   }
 }
 function newScene(l){
