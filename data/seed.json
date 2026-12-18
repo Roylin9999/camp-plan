@@ -277,7 +277,7 @@
    "h": 250,
    "model": "models/g_bunker650_tripo.glb",
    "name": "邦克650 充氣帳",
-   "notes": "URBANSIDE Easy Bunker Pro 650 鈦灰：650×450×250cm，TPU 氣柱 Ø14cm、頂部鋁合金營柱。模型由 Tripo 依官方照片生成，前後門、左右各兩扇側門與底布可個別開關",
+   "notes": "URBANSIDE Easy Bunker Pro 650 鈦灰：650×450×250cm，TPU 氣柱 Ø14cm、頂部鋁合金營柱。模型由 Tripo 依官方照片生成，前後門、左右各兩扇側門、底布與屋頂天窗可個別開關",
    "shape": "tent",
    "w": 450,
    "doors": [
@@ -308,6 +308,10 @@
     [
      "floor",
      "底布"
+    ],
+    [
+     "sky",
+     "天窗"
     ]
    ]
   },

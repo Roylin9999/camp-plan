@@ -8,6 +8,8 @@ m = trimesh.load(src).to_geometry()
 # scale to metres: length 6.5 along Z, origin floor centre
 c = m.bounds.mean(0); m.apply_translation([-c[0], -m.bounds[0,1], -c[2]])
 m.apply_scale(6.5 / m.extents[2])
+# Tripo's +Z end is the entrance next to the wide side doors: turn it to face -Z (site convention)
+m.apply_transform(trimesh.transformations.rotation_matrix(np.pi, [0,1,0]))
 b = m.bounds; H = b[1,1]
 print('extents', m.extents.round(3))
 
@@ -16,12 +18,22 @@ fc, fn = m.triangles_center, m.face_normals
 vy = m.vertices[m.faces][:,:,1].max(1)
 floor = (vy < 0.13) & (np.abs(fn[:,1]) > 0.6)
 print('floor faces', floor.sum(), 'of', len(fn))
-shell = m.submesh([np.where(~floor)[0]], append=True)
+# ---- roof skylight: cut a panel out of the roof (both skin layers) near the front, on the ridge
+SKY = dict(x=(-0.55, 0.55), z=(-1.75, -0.95), y=1.9)
+rest = m.submesh([np.where(~floor)[0]], append=True)
+outside = []
+for normal, origin in [([1,0,0],[SKY['x'][0],0,0]), ([-1,0,0],[SKY['x'][1],0,0]), ([0,0,1],[0,0,SKY['z'][0]]),
+                       ([0,0,-1],[0,0,SKY['z'][1]]), ([0,1,0],[0,SKY['y'],0])]:
+    outside.append(rest.slice_plane(origin, -np.array(normal)))
+    rest = rest.slice_plane(origin, normal)
+sk = rest
+shell = trimesh.util.concatenate([o for o in outside if len(o.faces)])
+print('skylight faces', len(sk.faces), 'uv', sk.visual.uv is not None and len(sk.visual.uv) == len(sk.vertices))
 fl = m.submesh([np.where(floor)[0]], append=True)
 tex = m.visual.material
 def renamed(mesh, name):
     mt = mesh.visual.material.copy(); mt.name = name; mt.doubleSided = True; mesh.visual.material = mt; return mesh
-shell = renamed(shell, 'fabric_keep_shell'); fl = renamed(fl, 'groundsheet_keep')
+shell = renamed(shell, 'fabric_keep_shell'); fl = renamed(fl, 'groundsheet_keep'); sk = renamed(sk, 'skylight_keep')
 
 # ---- door panels: raycast through each wall, fill where rays pass straight through
 door_mat = PBRMaterial(name='fabric_door', baseColorFactor=[.79,.80,.81,1], metallicFactor=0, roughnessFactor=.9, doubleSided=True)
@@ -72,7 +84,7 @@ def panels(axis, sign):
         meshes.append((um, u1-u0, pm))
     return meshes
 
-parts = {'shell': shell, 'door_floor': fl}
+parts = {'shell': shell, 'door_floor': fl, 'door_sky': sk}
 for axis, sign, names in [(2,-1,None),(2,1,None),(0,1,'R'),(0,-1,'L')]:
     ps = panels(axis, sign)
     print('axis', 'XYZ'[axis], sign, [(round(u,2), round(w,2), len(p.faces)) for u, w, p in ps])
