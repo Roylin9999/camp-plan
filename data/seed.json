@@ -6,9 +6,9 @@
    "color": "#1C1C1C",
    "d": 36,
    "h": 30,
-   "model": "models/g_foldbox55.glb",
+   "model": "models/g_foldbox55_t3.glb",
    "name": "摺疊收納箱 55L",
-   "notes": "黑化側開門摺疊箱 55L：50×36×30cm",
+   "notes": "黑化側開門摺疊箱 55L：50×36×30cm。模型由 Tripo 依規格文字生成（黑色側開門摺疊箱，找不到可用官方圖），尺寸照原設定。",
    "shape": "box",
    "stand": true,
    "w": 50
@@ -89,9 +89,9 @@
    "color": "#1C1C1C",
    "d": 36,
    "h": 24,
-   "model": "models/g_foldbox.glb",
+   "model": "models/g_foldbox_t3.glb",
    "name": "摺疊收納箱 45L",
-   "notes": "黑化側開門摺疊箱 45L：50×36×24cm",
+   "notes": "黑化側開門摺疊箱 45L：50×36×24cm。模型由 Tripo 依規格文字生成（黑色側開門摺疊箱，找不到可用官方圖），尺寸照原設定。",
    "shape": "box",
    "stand": true,
    "w": 50
@@ -132,10 +132,10 @@
    "cat": "焚火",
    "color": "#2A2A2A",
    "d": 40.5,
-   "h": 29,
-   "model": "models/g_fire.glb",
+   "h": 44.5,
+   "model": "models/g_fire_t3.glb",
    "name": "CARGO 焚火台",
-   "notes": "CARGO 不鏽鋼焚火爐（好勢露營）。尺寸沿用同款 C.C. Fire Pit MAX 規格：展開約 40.5×40.5×29cm，收納 41×41×15cm，約 6kg。實品為六角形，模型用圓柱代表",
+   "notes": "CARGO 不鏽鋼焚火爐（好勢露營）。尺寸沿用同款 C.C. Fire Pit MAX 規格：展開約 40.5×40.5×29cm，收納 41×41×15cm，約 6kg。實品為六角形，模型用圓柱代表。模型由 Tripo 依 CARGO / C.C. FIRE PIT 賣場照（黑色、側面圓孔、四腳、提把）生成；高 44.5cm 含立起的提把，爐身約 29cm。",
    "shape": "cylinder",
    "w": 40.5
   },
@@ -217,9 +217,9 @@
    "color": "#1E1E1E",
    "d": 43.4,
    "h": 38.4,
-   "model": "models/g_thor75.glb",
+   "model": "models/g_thor75_t3.glb",
    "name": "索爾箱 75L",
-   "notes": "THOR 75L 官方尺寸 70.8×43.4×38.4cm（含蓋），3.55kg",
+   "notes": "THOR 75L 官方尺寸 70.8×43.4×38.4cm（含蓋），3.55kg。模型由 Tripo 依 THOR 官方商品照（黑色、白色 THOR 字樣、側邊提把、凹槽上蓋）生成，尺寸照官方。",
    "shape": "box",
    "stand": true,
    "w": 70.8
@@ -229,9 +229,9 @@
    "color": "#2E2E2E",
    "d": 46,
    "h": 50.6,
-   "model": "models/g_cooler45.glb",
+   "model": "models/g_cooler45_t3.glb",
    "name": "山水 SANSUI 行動冰箱 45L",
-   "notes": "官方尺寸 711×460×506mm（含把手與輪子）",
+   "notes": "官方尺寸 711×460×506mm（含把手與輪子）。模型由 Tripo 依 SANSUI 山水冰航號官方照（深灰機身、淺灰上蓋邊、輪子與拉桿）生成，尺寸照官方 711×460×506mm。",
    "shape": "box",
    "stand": true,
    "w": 71.1
@@ -250,11 +250,11 @@
   "g_woodpile": {
    "cat": "焚火",
    "color": "#6E4E32",
-   "d": 39,
-   "h": 35,
-   "model": "models/g_woodpile.glb",
+   "d": 64,
+   "h": 44,
+   "model": "models/g_woodpile_t3.glb",
    "name": "木柴堆",
-   "notes": "10 根約 50cm 長的木柴疊成三角堆，尺寸為估計",
+   "notes": "10 根約 50cm 長的木柴疊成三角堆，尺寸為估計。模型由 Tripo 依文字生成（約 50cm 長的木柴疊成三角堆），尺寸照模型比例估計。",
    "shape": "box",
    "w": 52
   },
@@ -354,8 +354,8 @@
    "w": 60,
    "d": 45.5,
    "h": 99,
-   "notes": "估計尺寸：台面 60×45 cm、高 80 cm（含擋板/水龍頭約 99 cm）、水槽 42×32×18 cm，下層網架。",
-   "model": "models/g_washbasin.glb"
+   "notes": "估計尺寸：台面 60×45 cm、高 80 cm（含擋板/水龍頭約 99 cm）、水槽 42×32×18 cm，下層網架。模型由 Tripo 依文字生成（不鏽鋼單槽洗手台、後擋板、鵝頸水龍頭、下層網架），尺寸沿用估計值。",
+   "model": "models/g_washbasin_t3.glb"
   },
   "g_washbasin_s": {
    "cat": "環境",
