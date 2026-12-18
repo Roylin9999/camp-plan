@@ -1506,6 +1506,34 @@
    "d": 35,
    "h": 25,
    "notes": "營位邊界的石頭（依空拍照估計）"
+  },
+  "g_altis": {
+   "name": "Toyota Corolla Altis（銀）",
+   "cat": "車輛",
+   "shape": "box",
+   "w": 198,
+   "d": 465.5,
+   "h": 144,
+   "color": "#C4C7CB",
+   "notes": "第 12 代 Corolla Altis（E210，台灣 2019 起）：車長 4630 mm、車寬 1780 mm、車高 1435 mm、軸距 2700 mm，205/55 R16 輪胎。佔地寬 198 含後照鏡、長 465.5 含車牌。銀色車身。車頭朝畫面上方（-Y）。外型為簡化低多邊形。",
+   "model": "models/g_altis.glb"
+  },
+  "g_gigi1": {
+   "name": "Zane Arts Gigi-1 帳篷（沙色）",
+   "cat": "帳篷",
+   "shape": "tent",
+   "w": 502,
+   "d": 402,
+   "h": 220,
+   "color": "#CBB592",
+   "doors": [
+    [
+     "front",
+     "前門"
+    ]
+   ],
+   "notes": "ZANE ARTS GIGI-1（ギギ1）：約 500×400×220 cm，底部為變形八角形。中央主柱 220 cm＋左右兩支 100 cm 延伸桿撐起側邊，裙邊一圈。前門可拉鍊開關（亦可用別售營柱撐成門簾）。無內帳。重 4.5 kg。沙米色。",
+   "model": "models/g_gigi1.glb"
   }
  },
  "layouts": {
