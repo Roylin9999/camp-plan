@@ -27,7 +27,7 @@ const T = [k,0,0,0, 0,k,0,0, 0,0,k,0, -cx*k,-y0*k,-cz*k,1];
 for (const m of doc.getRoot().listMeshes()) transformMesh(m, T);
 b = getBounds(scene); ext = [0,1,2].map(i => +(100*(b.max[i]-b.min[i])).toFixed(1));
 console.log(JSON.stringify({w:ext[0],h:ext[1],d:ext[2]}));
-for (const n of doc.getRoot().listMaterials()) { n.setName('keep_' + (n.getName()||'mat')); n.setDoubleSided(true); }
+for (const n of doc.getRoot().listMaterials()) { if (!process.env.KEEP_NAMES) n.setName('keep_' + (n.getName()||'mat')); n.setDoubleSided(true); }
 await doc.transform(dedup(), prune());
 if (prev) { doc.createExtension(EXTMeshoptCompression).dispose(); await io.write(prev, doc); }
 await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
