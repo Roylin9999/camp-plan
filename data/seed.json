@@ -29,9 +29,9 @@
    "color": "#1F1F1F",
    "d": 105,
    "h": 43,
-   "model": "models/g_bed.glb",
+   "model": "models/g_bed_t3.glb",
    "name": "怡婷的床（云磐懸浮床）",
-   "notes": "TAKIBI 云磐懸浮床 TPU：充氣 200×105×20cm，高腳模式整體高 43cm，11.78kg",
+   "notes": "TAKIBI 云磐懸浮床 TPU：充氣 200×105×20cm，高腳模式整體高 43cm，11.78kg。模型由 Tripo 依 TAKIBI 云磐懸浮床規格文字生成（黑色 TPU 充氣床、高腳模式），尺寸照官方 200×105×43cm。",
    "shape": "cot",
    "t": 20,
    "w": 200
@@ -173,9 +173,9 @@
    "color": "#2B2B2B",
    "d": 160,
    "h": 65,
-   "model": "models/g_sofa.glb",
+   "model": "models/g_sofa_t3.glb",
    "name": "塔吉比 云境雙人沙發床",
-   "notes": "TAKIBI 官方規格：沙發床 200×160×65cm（底座床墊 30cm 高）。上面是 H 型充氣靠背 186×100×35cm，前後兩邊各有 60cm 座深，可以兩面坐。黑色，8.29kg",
+   "notes": "TAKIBI 官方規格：沙發床 200×160×65cm（底座床墊 30cm 高）。上面是 H 型充氣靠背 186×100×35cm，前後兩邊各有 60cm 座深，可以兩面坐。黑色，8.29kg。模型由 Tripo 依 TAKIBI 云境沙發床規格文字生成（黑色充氣床墊底座），靠背轉正放在正中間，前後兩面都能坐，尺寸照官方 200×160×65cm。",
    "seat": 60,
    "shape": "sofa",
    "t": 30,
@@ -560,13 +560,13 @@
   "g_projector": {
    "cat": "影音",
    "color": "#222C46",
-   "d": 44,
-   "h": 84,
-   "model": "models/g_projector.glb",
+   "d": 38.9,
+   "h": 83.6,
+   "model": "models/g_projector_t3.glb",
    "name": "Wanbo 萬播 TOGO PRO 投影機（含支架）",
-   "notes": "官方：機身166×159×230mm，2.6kg，深藍色，360°旋轉雲台、皮革提把，99Wh 電池，500 流明。架在約60cm高的三腳燈架上（Roy 說50–70cm），腳架展開約50cm",
+   "notes": "官方：機身166×159×230mm，2.6kg，深藍色，360°旋轉雲台、皮革提把，99Wh 電池，500 流明。架在約60cm高的三腳燈架上（Roy 說50–70cm），腳架展開約50cm。模型由 Tripo 依 Wanbo TOGO PRO 官方照（深色機身、皮革提把、旋轉雲台）生成機身，按官方 166×159×230mm 縮放，再加上約 60cm 高、腳距 50cm 的三腳燈架。",
    "shape": "box",
-   "w": 50
+   "w": 44.6
   },
   "g_elfield": {
    "cat": "帳篷",
