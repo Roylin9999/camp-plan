@@ -10913,7 +10913,7 @@ function rebuildScene(){
 function buildLayout(L, photo, used, hi){
   const b = layoutBounds(L), m = L.kind==="site"?300:150;
   gridGroup = gridLines(b.x0-m,b.z0-m,b.x1+m,b.z1+m); world.add(gridGroup); applyGridOpacity();
-  if(!alpine())addSky(L, b, photo);else if(L.ground!=='none'||isPlay())carpet(b);
+  if(!alpine())addSky(L, b, photo);else if(L.ground!=='none'||isPlay())carpet(b,L);
   const gk = L.ground || (retroOn() && L.kind==="site" ? "gravel" : "none"), hasGround = gk!=="none" && !photo;
   if(hasGround && !(alpine()&&gk==="grass")){ const gm = m + 300, gw = b.x1-b.x0+gm*2, gd = b.z1-b.z0+gm*2;
     let matG; if(gk==="color") matG = new THREE.MeshStandardMaterial({color:L.groundColor||"#8C8A80", roughness:1});
@@ -11525,6 +11525,7 @@ function atmosphere(L,b){
         float u=atan(v.x,-v.z)/6.2831853+.5;
         vec2 uv=vec2(1.-abs(2.*u-1.),clamp(.21+asin(v.y)*1.17,0.,1.));
         vec3 sky=texture2D(photo,uv).rgb;
+        sky=mix(sky,mix(vec3(.50,.58,.55),vec3(.28,.36,.30),smoothstep(.05,.6,-v.y)),smoothstep(-.005,-.08,v.y)); /* below the horizon: misty valley, not a smeared photo row */
         sky=mix(sky,vec3(dot(sky,vec3(.299,.587,.114))),grey*.82);
         sky*=tint;
         float c=max(0.,dot(v,sunDir));
@@ -11540,16 +11541,27 @@ function atmosphere(L,b){
   const dome=new T.Mesh(new T.SphereGeometry(23000,56,32),mat);
   dome.renderOrder=-50;dome.userData.noPick=true;dome.userData.sky=true;dome.position.set(cx,0,cz);world.add(dome);
 }
-function carpet(b){
-  const size=Math.max(b.x1,b.z1)+12500;
-  const geo=new T.PlaneGeometry(size,size,112,112),uv=geo.attributes.uv,colors=[];
+/* valley edges: L.cut={e,s,w,n} in cm. Past those lines there is no flat land: the ground falls away into a valley,
+   nobody can walk or drive there, and the background forest sits down the slope. */
+function cutPast(L,x,z){const c=L&&L.cut;let d=-Infinity;if(!c)return d;
+  if(c.e!=null)d=Math.max(d,x-c.e);if(c.w!=null)d=Math.max(d,c.w-x);if(c.s!=null)d=Math.max(d,z-c.s);if(c.n!=null)d=Math.max(d,c.n-z);return d}
+function valleyDrop(L,x,z){const d=cutPast(L,x,z);return d<=0?0:Math.min(d,260)*2.2+Math.max(0,d-260)*1.1}
+function carpet(b,L){
+  const size=Math.max(b.x1,b.z1)+12500,seg=L&&L.cut?200:112;
+  const geo=new T.PlaneGeometry(size,size,seg,seg),uv=geo.attributes.uv,pos=geo.attributes.position,colors=[];
   for(let i=0;i<uv.count;i++){
     const x=uv.getX(i)*size,z=uv.getY(i)*size;
+    const drop=L&&L.cut?valleyDrop(L,pos.getX(i)+b.x1/2,b.z1/2-pos.getY(i)):0;if(drop)pos.setZ(i,-drop);
     uv.setXY(i,x/285,z/285);
     let a=.76+.11*Math.sin(x*.008+Math.sin(z*.014))+.11*Math.cos(.013*z+x*.009)+.07*Math.sin(.034*x-.01*z);
+    if(drop)a*=1-.38*Math.min(1,drop/1400);
     colors.push(a*.93,a,a*1.08);
   }
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  if(L&&L.cut){ /* keep a short broken edge, then nothing: looking past it you see down into the hazy valley */
+    const far=i=>cutPast(L,pos.getX(i)+b.x1/2,b.z1/2-pos.getY(i))>420,ix=geo.index.array,keep=[];
+    for(let t=0;t<ix.length;t+=3)if(!(far(ix[t])&&far(ix[t+1])&&far(ix[t+2])))keep.push(ix[t],ix[t+1],ix[t+2]);
+    geo.setIndex(keep);geo.computeVertexNormals();}
   const grass=surface('meadow.jpg'),m=new T.MeshStandardMaterial({map:grass,bumpMap:grass,bumpScale:1.7,roughness:1,vertexColors:true,envMapIntensity:.17});
   const o=new T.Mesh(geo,m);o.rotation.x=-Math.PI/2;o.position.set(b.x1/2,-1.1,b.z1/2);o.receiveShadow=true;o.userData.floor=true;world.add(o);
 }
@@ -11606,7 +11618,7 @@ function naturalTree(parent,g,selected,id){
 }
 let belt=null,beltKey='';
 function forest(b,L){
-  const key=[b.x1,b.z1,quality].join('/');
+  const key=[b.x1,b.z1,quality,JSON.stringify(L&&L.cut||0)].join('/');
   if(belt && beltKey===key){world.add(belt);return}
   if(belt){belt.userData.keep=false;disposeObj(belt)}
   belt=new T.Group();beltKey=key;belt.userData.keep=true;belt.userData.noPick=true;
@@ -11619,7 +11631,21 @@ function forest(b,L){
       if(Math.abs(x-cx)<cx+470 && Math.abs(z-cz)<cz+470)continue;
       if(z>b.z1 && Math.abs(x-cx)<cx*.8+410 && r<1580) continue;
       const pine=rand()<.45,h=pine?640+rand()*1050:250+rand()*720;
+      const w0=wood.length,l0=leaves.length,dr=cutPast(L,x,z)>0?420+cutPast(L,x,z)*.6:0;
       plant(wood,leaves,rand,x,z,pine?h*.041:h*.89,h,pine,true);
+      if(dr){const sh=new T.Matrix4().makeTranslation(0,-dr,0);for(const e of [...wood.slice(w0),...leaves.slice(l0)])e.m=sh.clone().multiply(e.m)}
+    }
+    if(wood.length)grow(belt,wood,leaves,false,true);
+  }
+  const cu=L&&L.cut;
+  if(cu)for(const side of ['e','w','s','n'])if(cu[side]!=null)for(let j=0;j<4;j++){ /* treetops down the valley slope */
+    const wood=[],leaves=[];
+    for(let i=0;i<(quality==='high'?16:9);i++){
+      const t=-1500+rand()*(Math.max(b.x1,b.z1)+3000),o=180+rand()**1.4*2600;
+      const x=side==='e'?cu.e+o:side==='w'?cu.w-o:t,z=side==='s'?cu.s+o:side==='n'?cu.n-o:t;
+      const pine=rand()<.55,h=pine?700+rand()*900:420+rand()*600,dr=420+cutPast(L,x,z)*.6,w0=wood.length,l0=leaves.length;
+      plant(wood,leaves,rand,x,z,pine?h*.041:h*.89,h,pine,true);
+      const sh=new T.Matrix4().makeTranslation(0,-dr,0);for(const e of [...wood.slice(w0),...leaves.slice(l0)])e.m=sh.clone().multiply(e.m);
     }
     if(wood.length)grow(belt,wood,leaves,false,true);
   }
@@ -12448,6 +12474,7 @@ function board(i){
 function blocked(i,x,z,a){
   const r=runState,g=S.gear[i.gearId],b=layoutBounds(r.layout),radius=g.w*.44;
   if(x< -285||z< -285||x>b.x1+285||z>b.z1+285)return true;
+  if(cutPast(r.layout,x,z)>-radius)return true;
   for(const t of r.layout.items){
     if(t===i||['spawn'].includes(role(t)))continue;
     const h=S.gear[t.gearId];if(!h||h.h<24||['patch','plot','fern'].includes(h.shape))continue;
@@ -13686,7 +13713,8 @@ function walk(dt){
  const start=pos(),b=r.bounds;
  for(let t=dt;t>.00001;t-=1/70){
   const d=Math.min(1/70,t),[x,z]=collide(FP.x+r.velocity.x*d,FP.z+r.velocity.z*d);
-  FP.x=clamp(x,b.x0-305,b.x1+305);FP.z=clamp(z,b.z0-305,b.z1+305)
+  FP.x=clamp(x,b.x0-305,b.x1+305);FP.z=clamp(z,b.z0-305,b.z1+305);const cu=r.layout.cut;
+  if(cu){if(cu.e!=null)FP.x=Math.min(FP.x,cu.e-25);if(cu.w!=null)FP.x=Math.max(FP.x,cu.w+25);if(cu.s!=null)FP.z=Math.min(FP.z,cu.s-25);if(cu.n!=null)FP.z=Math.max(FP.z,cu.n+25)}
  }
  P.speed=pos().distanceTo(start)/dt;
  const flying=P.y>0;P.vy-=1300*dt;P.y=Math.max(0,P.y+P.vy*dt);
@@ -13814,7 +13842,7 @@ function landscape(){
  const verts=[],col=[],indices=[],stones=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),mat(0x817468,.97),Math.floor(880*density)),obj=new T.Object3D();
  for(let j=0;j<stones.count;j++){
    const p=road&&j%3?loopPt(rand()*TAU):v(rand()*b.x1,0,rand()*b.z1),sz=rand()**3*5+1;
-   obj.position.set(p.x+(rand()-.5)*489,-.73,p.z+(rand()-.5)*494);
+   obj.position.set(p.x+(rand()-.5)*489,-.73,p.z+(rand()-.5)*494);if(cutPast(r.layout,obj.position.x,obj.position.z)>0)obj.position.y=-9999;
    obj.rotation.set(rand()*.4,rand()*TAU,rand()*.42);obj.scale.set(sz*1.4,sz*.62,sz);obj.updateMatrix();
    stones.setMatrixAt(j,obj.matrix);stones.setColorAt(j,new T.Color().setScalar(.51+rand()*.83))
  }
@@ -13824,6 +13852,7 @@ function landscape(){
  for(let k=0;k<Math.round(density*4700);k++){
    const tree=trees.length&&k%3?trees[Math.floor(rand()*trees.length)]:null;
    const x=tree?tree.x+rand()*492-246:rand()*(b.x1+550)-275,z=tree?tree.y+rand()*456-228:rand()*(b.z1+550)-275;
+   if(cutPast(r.layout,x,z)>-20)continue;
    const dist=Math.hypot((x-3800)/2830,(z-3100)/2190);
    if(road&&(Math.abs(dist-1)<.09||Math.abs(x-4558)<165||Math.hypot(x-4070,z-3430)<349))continue;
    if(plots.some(o=>Math.abs((x-o.x)*o.c-(z-o.z)*o.s)<o.w&&Math.abs((z-o.z)*o.c+(x-o.x)*o.s)<o.d))continue;
