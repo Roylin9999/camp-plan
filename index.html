@@ -12304,8 +12304,12 @@ const heroSkin=(()=>{
  }
  const q=new T.Quaternion(),rootInv=new T.Quaternion(),rootM=new T.Matrix4(),cur=new Map(),at=new Map(),limbs={},p=new V(),o=new V(),fix=new T.Quaternion();
  const rel=(node,out=new V())=>out.setFromMatrixPosition(node.matrixWorld).applyMatrix4(rootM);
- function sync(){
+ let reachW=0;
+ function sync(dt=0,busy=false){
   if(!rig||!rig.box.parent||!hero.root.visible)return;
+  // Hands go exactly where the hiker's hands are only while they hold, carry or rest on something;
+  // otherwise the arm keeps the hiker's shape scaled to its own length, so idle arms hang naturally.
+  reachW=dt?reachW+(+busy-reachW)*Math.min(1,dt*5):+busy;
   hero.root.updateMatrixWorld(true);hero.root.getWorldQuaternion(rootInv).invert();rootM.copy(hero.root.matrixWorld).invert();
   cur.clear();at.clear();
   for(const e of rig.list){
@@ -12321,6 +12325,7 @@ const heroSkin=(()=>{
    if(e.ik){
     const part=hero[e.ik.limb],goal=rel(part[e.ik.end]),mid=rel(part[e.ik.mid]);
     if(e.ik.end==='ankle')goal.addScaledVector(mid.clone().sub(goal).normalize(),rig.hips.ankleLift);
+    else if(reachW<1){const k=(e.ik.l1+e.ik.l2)/54,own=rel(part.hand).sub(rel(part.sh)).multiplyScalar(k).add(here);goal.lerp(own,1-reachW)}
     const {l1,l2}=e.ik,d=goal.clone().sub(here),dist=Math.min(Math.max(d.length(),.01),l1+l2-.01),u=d.normalize();
     const along=(l1*l1-l2*l2+dist*dist)/(2*dist),h=Math.sqrt(Math.max(0,l1*l1-along*along));
     const w=mid.sub(here);w.addScaledVector(u,-w.dot(u));if(w.lengthSq()<1e-6)w.set(0,0,1);w.normalize();
@@ -14115,7 +14120,7 @@ function tick(dt){
  for(const b of r.dust){b.age+=dt;const u=b.age/1.4;b.o.visible=u<=1;
   if(b.o.visible){b.o.position.x+=dt*30;b.o.position.y+=dt*39;b.o.scale.setScalar(35+u*101);b.o.material.opacity=.21*Math.sin(u*PI)}
  }
- dynamics(dt);pose(dt);heroSkin.sync();Pets.step(dt);camera(dt);hud();drawMinimap()
+ dynamics(dt);pose(dt);heroSkin.sync(dt,!!(r.seating||r.sleep||r.act||r.chop||r.carry||r.axe||r.torch||r.car));Pets.step(dt);camera(dt);hud();drawMinimap()
 }
 
 
