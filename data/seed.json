@@ -18,9 +18,9 @@
    "color": "#222222",
    "d": 33,
    "h": 36,
-   "model": "models/g_snowbench.glb",
+   "model": "models/g_snowbench_t3.glb",
    "name": "Snow Peak 紗網折疊板凳（黑）",
-   "notes": "LV-071M-BK，官方 1095×330×360mm，鋁合金黑色骨架、高強度網眼布座面、X 型折疊腳加拉繩",
+   "notes": "LV-071M-BK，官方 1095×330×360mm，鋁合金黑色骨架、高強度網眼布座面、X 型折疊腳加拉繩。模型由 Tripo 依 Snow Peak 官方產品照生成，比例照官方尺寸。",
    "shape": "box",
    "w": 109.5
   },
@@ -49,11 +49,11 @@
   "g_hichair": {
    "cat": "桌椅",
    "color": "#232323",
-   "d": 64,
-   "h": 76,
-   "model": "models/g_hichair.glb",
+   "d": 84,
+   "h": 99,
+   "model": "models/g_hichair_t3.glb",
    "name": "CAMPFIRE 戰壘高背露營椅",
-   "notes": "官方：面寬64cm。最低段前高25／後高76（第一段36／90、第二段39／93、第三段42／96），2.1kg，黑色。深度依照片估計",
+   "notes": "官方：面寬64cm。最低段前高25／後高76（第一段36／90、第二段39／93、第三段42／96），2.1kg，黑色。深度依照片估計。模型由 Tripo 依 CAMPFIRE 官方商品照生成（官方標示 64×64×96cm，最高段）。模型照片為後仰坐姿，佔地深度約 84cm。",
    "shape": "chair",
    "w": 64
   },
@@ -239,13 +239,13 @@
   "g_chair": {
    "cat": "桌椅",
    "color": "#232323",
-   "d": 49,
+   "d": 66,
    "h": 74,
-   "model": "models/g_chair.glb",
+   "model": "models/g_chair_t3.glb",
    "name": "CAMPFIRE 戰壘折疊露營椅",
-   "notes": "官方：面寬約49cm，扶手33×5.5cm，靠背布高40cm。最低段前高35／後高74（第一段39／78、第二段43／81），重3.7kg，極黑。含扶手總寬與深度是依照片估計",
+   "notes": "官方：面寬約49cm，扶手33×5.5cm，靠背布高40cm。最低段前高35／後高74（第一段39／78、第二段43／81），重3.7kg，極黑。含扶手總寬與深度是依照片估計。模型由 Tripo 依 CAMPFIRE 官方商品照（極黑、波浪壓紋椅布、胡桃木扶手、側邊置物袋）生成，以官方後高 74cm 等比例縮放，含扶手總寬約 66cm。",
    "shape": "chair",
-   "w": 57
+   "w": 66
   },
   "g_woodpile": {
    "cat": "焚火",
@@ -538,22 +538,22 @@
   "g_galaxy": {
    "cat": "桌椅",
    "color": "#1E1E20",
-   "d": 70,
-   "h": 117,
-   "model": "models/g_galaxy.glb",
+   "d": 87,
+   "h": 115,
+   "model": "models/g_galaxy_t3.glb",
    "name": "樂活不露 銀河椅 七段大川椅（附枕，黑）",
-   "notes": "官方（EX PLUS 超高背）：展開64×72×115cm，收合89×30×22，5.8kg，6063鋁合金＋600D牛津布，七段調背，附頭枕、背後網袋。座高依照片估計約38cm",
+   "notes": "官方（EX PLUS 超高背）：展開64×72×115cm，收合89×30×22，5.8kg，6063鋁合金＋600D牛津布，七段調背，附頭枕、背後網袋。座高依照片估計約38cm。模型由 Tripo 依樂活不露 CHA-03 EX PLUS 商品照（黑色、頭枕、扶手、X 型側腳）生成，以官方高 115cm 等比例縮放，後仰角度下深約 87cm。",
    "shape": "chair",
-   "w": 65
+   "w": 63
   },
   "g_moonlow": {
    "cat": "桌椅",
    "color": "#2A2A2C",
    "d": 57,
    "h": 64,
-   "model": "models/g_moonlow.glb",
+   "model": "models/g_moonlow_t3.glb",
    "name": "屋諾 OUTDOOR 低背月亮椅",
-   "notes": "官方：56×57×64cm。202005 碳纖維＋CORDURA；202006 鋁合金＋牛津布。顏色未標示，先用深灰",
+   "notes": "官方：56×57×64cm。202005 碳纖維＋CORDURA；202006 鋁合金＋牛津布。顏色未標示，先用深灰。屋諾官方照片網路上找不到，模型由 Tripo 依官方尺寸與「碳纖維骨架＋CORDURA 椅布低背月亮椅」描述生成，深灰色。",
    "shape": "chair",
    "w": 56
   },
