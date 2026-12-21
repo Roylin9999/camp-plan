@@ -10150,7 +10150,18 @@ async function loadModel(url){
       bin = out;
     } else bin = new TextEncoder().encode(JSON.stringify(json)).buffer;
   }
-  return await new Promise((res, rej) => gltf.parse(bin, "", r => res(r.scene), rej));
+  return fixNormals(await new Promise((res, rej) => gltf.parse(bin, "", r => res(r.scene), rej)));
+}
+/* Tripo models are meshopt-compressed; their packed normals come out as all zeros here, which lights them solid black.
+   Rebuild any such normals from the triangles. */
+function fixNormals(scene){
+  scene.traverse(o => {
+    const n = o.isMesh && o.geometry.attributes.normal;
+    if(!n || n.array instanceof Float32Array) return;
+    if(n.array.some(v => v !== 0)) return;
+    o.geometry.deleteAttribute("normal"); o.geometry.computeVertexNormals();
+  });
+  return scene;
 }
 // Cut-and-sewn shelters. The model is parametric, with separate roof and door
 // batches so the same shell works at the campsite, on the workbench and indoors.

@@ -7,7 +7,7 @@ import bpy, bmesh, math, random, sys, os
 from mathutils import Vector, Matrix
 
 OUT = sys.argv[1]
-WANT = sys.argv[2:] or ["woodpile", "cooler45", "thor75"]
+WANT = sys.argv[2:] or ["woodpile", "cooler45", "thor75", "sofa"]
 # glTF export maps Blender +Y to glTF -Z. The site treats glTF -Z as the front, so the front faces Blender +Y.
 FRONT = 1
 
@@ -227,6 +227,36 @@ def thor75():
         for n, (x, w, h, z) in enumerate(bars):
             cube(f"logo{s}{n}", (w, .004, h), ((-x if s == FRONT else x), y, z), white)
     export("g_thor75_b.glb")
+
+# ---------------------------------------------------------------- TAKIBI two-seat air sofa bed
+def sofa():
+    """TAKIBI 云境 double air sofa bed, 200 × 160 × 65 cm, black TPU.
+    30 cm drop-stitch base mattress; on top an H-shaped inflatable back (186 × 100 × 35 cm):
+    a back bar along the middle and an arm at each end, so both 60 cm deep sides are seats."""
+    reset()
+    tpu = mat("tpu_black", "#1D1E20", .45); seam = mat("seam", "#0C0D0E", .7)
+    side = mat("tpu_side", "#2A2B2E", .5); valve = mat("valve_grey", "#77797C", .4)
+    W, D, T, H = 2.0, 1.6, .30, .65
+    cube("base", (W, D, T), (0, 0, T/2), tpu, bev=.07, seg=4)
+    # drop-stitch channels on top of the mattress, running front to back
+    for i in range(1, 10):
+        x = -W/2 + i*W/10
+        cube(f"chan{i}", (.008, D - .16, .006), (x, 0, T + .001), seam)
+    # weld seam around the side wall
+    cube("band", (W + .004, D + .004, .025), (0, 0, T*.5), side, bev=.01)
+    # H-shaped back: middle bar plus an arm at each end
+    bh = H - T
+    cube("backbar", (1.86 - .28, .30, bh), (0, 0, T + bh/2), tpu, bev=.08, seg=4)
+    for s in (-1, 1):
+        cube(f"arm{s}", (.16, 1.0, bh), (s*(.93 - .08), 0, T + bh/2), tpu, bev=.07, seg=4)
+    # seams along the top of the back and arms
+    cube("backseam", (1.86 - .44, .006, .006), (0, 0, H + .001), seam)
+    for s in (-1, 1):
+        cube(f"armseam{s}", (.006, .84, .006), (s*.85, 0, H + .001), seam)
+    # valves on one end of the base and the back bar
+    cyl("valve1", .03, .02, (W/2 + .005, .5, T*.55), valve, "X", verts=14)
+    cyl("valve2", .025, .02, (.6, .155, T + bh*.5), valve, "Y", verts=14)
+    export("g_sofa_b.glb")
 
 for name in WANT:
     globals()[name]()
