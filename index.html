@@ -619,7 +619,7 @@ body.campPaused #playHud>:not(#panel){visibility:hidden}
     <button class="signature" id="studioHome" title="返回首頁" aria-label="返回首頁"><i data-glyph="mark"></i><strong>ALPINE</strong></button><h1>營地工作室</h1><input type="file" id="sceneFile" accept=".json" hidden>
     <span class="sub">每格 50 cm</span>
     <span class="roBadge" id="roBadge" hidden>👁 唯讀檢視</span>
-    <button class="shareBtn" id="shareBtn" style="display:none" title="產生只能觀看的分享連結">🔗 分享</button>
+    <button class="shareBtn" id="shareBtn" hidden title="產生只能觀看的分享連結">🔗 分享</button>
     <span class="status"><span class="dot" id="stDot"></span><span id="stText">連線中…</span></span>
   </header>
   <main>
@@ -5975,7 +5975,8 @@ const SHAPES = {box:"方塊",table:"桌子",chair:"椅子",mattress:"床墊／�
 /* ---------------- data store: cloud db when available, otherwise this browser ---------------- */
 const S = { gear:{}, layouts:{}, mode:"local", db:null, ready:false };
 const demoOnly=new URLSearchParams(location.search).has('demo');
-if(demoOnly||!new URLSearchParams(location.search).has("cloud"))$("#shareBtn").hidden=true;
+$("#shareBtn").hidden=true; /* shown once the cloud store is connected (a share link needs the layout in the cloud) */
+function showShare(on){ const b=$("#shareBtn"); if(b) b.hidden=!on||demoOnly||!!RO; }
 const LS_KEY = demoOnly?'campplay.demo2':'campalpine2.v1';
 function lsLoad(){ try{ const j = JSON.parse(localStorage.getItem(LS_KEY)||"{}"); S.gear=j.gear||{}; S.layouts=j.layouts||{}; }catch(e){} }
 function lsSave(){ if(S.mode!=="local") return; try{ localStorage.setItem(LS_KEY, JSON.stringify({gear:S.gear,layouts:S.layouts})); }catch(e){} }
@@ -6096,7 +6097,7 @@ async function initStore(){
   try { if(window.claude && claude.use) db = await claude.use("db"); } catch(e){ db = null; }
   if(!db) db = await fbInit();
   if(!db) return startLocal();
-  S.db = db; S.mode = "db"; S.gear = {}; S.layouts = {};
+  S.db = db; S.mode = "db"; S.gear = {}; S.layouts = {}; showShare(true);
   let got = 0;
   const timer = setTimeout(() => { if(!S.ready){ S.ready=true; renderAll(); setStatus("warn","雲端回應較慢，資料載入中…"); } }, 10000);
   const done = () => { got++; if(got>=2 && !S.ready){ S.ready=true; clearTimeout(timer); syncStatus(); renderAll(); } };
@@ -6118,7 +6119,7 @@ async function initStore(){
   sub("gear","gear"); sub("layouts","layouts");
 }
 let heldSnap = null;
-async function startLocal(msg){ S.mode="local"; S.db=null; lsLoad();
+async function startLocal(msg){ S.mode="local"; S.db=null; showShare(false); lsLoad();
     try{ const j = {
  "seedVersion": 9,
  "gear": {
