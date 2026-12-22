@@ -845,6 +845,133 @@ def build_jspace2(bar=True, out="g_jspace_b2.glb"):
 def build_jspace2_nobar():
     build_jspace2(False, "g_jspace_b2_nobar.glb")
 
+
+# ================================================================== Toyota RAV4 (XA50 hybrid) taxi, yellow with white front, from Roy's six views (2026-12-22)
+# Side profile traced from the left view (3.10 mm/px along, 2.98 mm/px up), face and tail from the front/back views.
+# Spec: 4600 x 1855 x 1685 mm, wheelbase 2690 mm. Yellow body, pearl-white front fascia and rear bumper, black arch and
+# rocker cladding, silver side steps and skid plates, dark grey alloys (gear.rim), white taxi roof sign.
+def frustum(name, c, bot, top, h, m):
+    """four-sided frustum standing on c=(x, y, z): bot/top = (half x, half y)"""
+    bm = bmesh.new(); x, y, z = c
+    vs = [bm.verts.new((x + sx*w[0], y + sy*w[1], z + zz)) for zz, w in ((0, bot), (h, top))
+          for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for i in range(4):
+        j = (i + 1) % 4; bm.faces.new((vs[i], vs[j], vs[4 + j], vs[4 + i]))
+    bm.faces.new(vs[:4][::-1]); bm.faces.new(vs[4:])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = link(name, bm); assign(o, m); return o
+
+def build_rav4taxi():
+    reset(); base_mats("#ECA900", "#4F5E66")
+    mat("paint_pearl", "#EDEDEA", .35, .4)
+    mat("oval", "#1D3E8A", .3, .3)
+    mat("sign_white", "#F4F4F0", .4)
+    L = 4.60; car = Car(L)
+    R, TW, TRACK = .365, .225, 1.61
+    AF, AR = .93, .93 + 2.69
+    E = L - .004
+    ks = {
+        "zb":   [(0, .26), (.40, .21), (.60, .20), (AR, .20), (4.15, .25), (4.40, .25), (E, .26)],
+        "zs":   [(0, .90), (.06, .97), (.12, 1.00), (.25, 1.06), (.50, 1.13), (.90, 1.16), (1.25, 1.19), (1.36, 1.20),
+                 (2.60, 1.20), (3.60, 1.23), (3.90, 1.27), (4.30, 1.20), (4.55, 1.15), (E, 1.12)],
+        "zt":   [(0, .90), (.06, .97), (.12, 1.00), (.25, 1.06), (.50, 1.13), (.90, 1.16), (1.25, 1.19), (1.36, 1.21),
+                 (1.49, 1.29), (1.61, 1.36), (1.86, 1.49), (2.11, 1.59), (2.30, 1.625), (2.50, 1.635), (3.60, 1.635),
+                 (3.72, 1.625), (3.97, 1.60), (4.09, 1.56), (4.22, 1.45), (4.46, 1.26), (4.55, 1.17), (E, 1.13)],
+        "hw":   [(0, .74), (.04, .84), (.12, .90), (.30, .9275), (4.35, .9275), (4.50, .90), (E, .84)],
+        "gw":   [(0, .55), (.40, .68), (1.30, .72), (1.40, .68), (2.30, .62), (3.70, .62), (4.30, .60), (E, .58)],
+        "sh":   [(0, .03), (1.30, .05), (1.40, .12), (4.30, .12), (E, .06)],
+        "rb":   [(0, .07), (E, .07)],
+        "rt":   [(0, .03), (1.36, .03), (2.30, .09), (4.00, .09), (E, .04)],
+        "crown": [(0, .0), (.30, .03), (1.30, .04), (1.40, .0), (2.40, .02), (4.0, .02), (E, .0)],
+    }
+    def paint(d, r, s):
+        if d == -1: return "paint_pearl"
+        if d == 99: return "paint_body"
+        if 0 <= r <= 1: return "plastic_dark"
+        if d < .46 and r <= 5: return "paint_pearl"
+        return "paint_body"
+    body = loft(car, "body", ks, 0, E, .04, paint, extra_d=(.06, .12, .46, 1.36, 2.30, 3.60, 4.09, 4.22, 4.46))
+    arch_cut(car, body, AF, .42, .9275, .30, R + .02)
+    arch_cut(car, body, AR, .42, .9275, .30, R + .02)
+    smooth(body)
+    T = bvh(body)
+    # squared black arch cladding (few segments = the angular RAV4 arches)
+    flare(car, "flare", AF, R + .02, .42, .50, .86, .955, 0, 180, M("plastic_dark"), segs=8)
+    flare(car, "flare", AR, R + .02, .42, .50, .86, .955, 0, 180, M("plastic_dark"), segs=8)
+    # glass
+    decal(car, T, "wsframe", rounded([(-.69, 1.20), (.69, 1.20), (.53, 1.61), (-.53, 1.61)], .06), "front", M("trim_black"), .004, step=.03)
+    decal(car, T, "glass", rounded([(-.66, 1.22), (.66, 1.22), (.51, 1.59), (-.51, 1.59)], .05), "front", M("glass"), .008, step=.03)
+    decal(car, T, "rwframe", rounded([(-.69, 1.15), (.69, 1.15), (.59, 1.54), (-.59, 1.54)], .06), "rear", M("trim_black"), .004)
+    decal(car, T, "glass", rounded([(-.66, 1.17), (.66, 1.17), (.57, 1.52), (-.57, 1.52)], .05), "rear", M("glass"), .007)
+    window(car, T, [(1.62, 1.20), (2.60, 1.20), (2.60, 1.575), (2.30, 1.585)], frame=.025, rr=.03)
+    window(car, T, [(2.68, 1.20), (3.45, 1.22), (3.45, 1.585), (2.68, 1.585)], frame=.025, rr=.03)
+    window(car, T, [(3.51, 1.225), (3.84, 1.255), (3.93, 1.48), (3.80, 1.56), (3.51, 1.575)], frame=.025, rr=.03)
+    for pl in ("L", "R"):
+        decal(car, T, "sail", [(1.44, 1.19), (1.63, 1.19), (1.62, 1.28)], pl, M("trim_black"), .004, step=.02)
+        decal(car, T, "bpillar", rect(2.60, 1.18, 2.68, 1.62), pl, M("trim_black"), .004)
+        decal(car, T, "cpillar", rect(3.45, 1.20, 3.51, 1.62), pl, M("trim_black"), .004)
+        decal(car, T, "dpillar", [(3.92, 1.50), (4.15, 1.53), (4.09, 1.585), (3.84, 1.60)], pl, M("trim_black"), .004, step=.02)
+        decal(car, T, "rocker", rect(1.32, .20, 3.22, .48), pl, M("plastic_dark"), .004)
+        decal(car, T, "rclad", rect(4.02, .22, 4.60, .45), pl, M("plastic_dark"), .004)
+        decal(car, T, "fclad", rect(.40, .22, .53, .40), pl, M("plastic_dark"), .004)
+        strip(car, T, "seam", [(1.47, 1.18), (1.46, .50), (2.64, .50), (2.64, 1.19)], .006, pl, M("seam"))
+        strip(car, T, "seam", [(2.64, .50), (3.15, .50), (3.30, .80), (3.55, 1.02), (3.58, 1.23)], .006, pl, M("seam"))
+        decal(car, T, "hlside", [(.04, .90), (.26, .945), (.30, .975), (.08, .965)], pl, M("headlight"), .008, step=.015)
+        decal(car, T, "tailside", [(4.36, 1.06), (4.59, 1.03), (4.59, 1.14), (4.40, 1.15)], pl, M("lamp_red"), .008, step=.02)
+    decal(car, T, "fuel", rect(3.92, .93, 4.07, 1.05, .015), "L", M("seam"), .003)
+    decal(car, T, "fuelin", rect(3.927, .937, 4.063, 1.043, .012), "L", M("paint_body"), .005)
+    # face: black hex grille with chrome bars, Toyota oval, swept LED headlamps, fog pods, big lower intake, skid plate
+    decal(car, T, "grille", [(-.43, .90), (.43, .90), (.58, .71), (.53, .625), (-.53, .625), (-.58, .71)], "front", M("trim_black"), .006, step=.03)
+    for z in (.675, .725, .775, .825):
+        w = .43 + (.90 - z)/(.90 - .71)*.15 if z > .71 else .56
+        decal(car, T, "gbar", rect(-w + .04, z, w - .04, z + .013), "front", M("chrome"), .009, step=.02)
+    decal(car, T, "emblem", ellipse(0, .885, .095, .068, 22), "front", M("chrome"), .012, step=.02)
+    decal(car, T, "emblem", ellipse(0, .885, .072, .050, 20), "front", M("oval"), .015, step=.02)
+    decal(car, T, "intake", [(-.55, .62), (.55, .62), (.79, .36), (-.79, .36)], "front", M("trim_black"), .006, step=.03)
+    decal(car, T, "lip", rect(-.86, .28, .86, .37, .02), "front", M("plastic_dark"), .005)
+    decal(car, T, "skid", [(-.62, .305), (.62, .305), (.58, .355), (-.58, .355)], "front", M("chrome"), .009, step=.02)
+    decal(car, T, "plate", rect(-.21, .40, .21, .58), "front", M("plate"), .011)
+    for s in (-1, 1):
+        decal(car, T, "headlight", [(s*.49, .93), (s*.62, .95), (s*.80, 1.00), (s*.87, 1.04), (s*.90, .98), (s*.82, .86), (s*.64, .89), (s*.49, .905)],
+              "front", M("headlight"), .008, step=.02)
+        decal(car, T, "drl", [(s*.52, .935), (s*.80, 1.0), (s*.80, .985), (s*.52, .92)], "front", M("chrome"), .011, step=.015)
+        decal(car, T, "hlpod", ellipse(s*.71, .935, .045, .028, 14), "front", M("trim_black"), .011, step=.015)
+        decal(car, T, "fogpod", [(s*.73, .50), (s*.85, .53), (s*.87, .77), (s*.77, .74)], "front", M("trim_black"), .007, step=.02)
+        decal(car, T, "fog", ellipse(s*.80, .64, .034, .03, 14), "front", M("headlight"), .010, step=.015)
+    # tail: horizontal lamps, oval, plate, pearl-white bumper, black diffuser, skid, red reflectors
+    for s in (-1, 1):
+        decal(car, T, "tail", [(s*.42, 1.08), (s*.60, 1.13), (s*.84, 1.155), (s*.91, 1.12), (s*.89, 1.00), (s*.70, 1.02), (s*.42, 1.05)],
+              "rear", M("lamp_red"), .008, step=.02)
+        decal(car, T, "reflector", rect(s*.45 - (.20 if s < 0 else 0), .47, s*.45 + (.20 if s > 0 else 0), .49), "rear", M("lamp_red"), .010, step=.015)
+    decal(car, T, "stop3", rect(-.15, 1.495, .15, 1.51), "rear", M("lamp_red"), .010, step=.012)
+    decal(car, T, "remblem", ellipse(0, 1.04, .07, .05, 20), "rear", M("chrome"), .010, step=.015)
+    decal(car, T, "remblem", ellipse(0, 1.04, .053, .036, 18), "rear", M("oval"), .013, step=.015)
+    decal(car, T, "rplate", rect(-.235, .78, .235, .96), "rear", M("plate"), .009)
+    strip(car, T, "seam", [(-.72, 1.15), (-.74, .60), (-.62, .56), (.62, .56), (.74, .60), (.72, 1.15)], .006, "rear", M("seam"))
+    decal(car, T, "rbumper", rect(-.87, .40, .87, .62, .05), "rear", M("paint_pearl"), .005)
+    decal(car, T, "diffuser", [(-.78, .29), (.78, .29), (.72, .43), (-.72, .43)], "rear", M("trim_black"), .007, step=.03)
+    decal(car, T, "rskid", [(-.55, .30), (.55, .30), (.52, .355), (-.52, .355)], "rear", M("chrome"), .010, step=.02)
+    box("rwiper", (-.08, car.Y(4.42), 1.27), (.40, .02, .02), M("trim_black"), rot=(0.9, 0, .15))
+    box("spoiler", (0, car.Y(4.06), 1.585), (1.18, .20, .035), M("paint_body"), .015)
+    # roof: black rails, white taxi sign on a yellow base
+    for s in (-1, 1):
+        tube("rail", [(s*.53, car.Y(1.98), 1.62), (s*.555, car.Y(2.12), 1.655), (s*.56, car.Y(3.85), 1.655), (s*.545, car.Y(4.00), 1.615)],
+             .016, M("trim_black"))
+        box("mirrorarm", (s*.88, car.Y(1.56), 1.20), (.10, .07, .045), M("trim_black"))
+        box("mirror", (s*.955, car.Y(1.58), 1.26), (.12, .11, .15), M("paint_pearl"), .03)
+        box("mirrorbase", (s*.955, car.Y(1.58), 1.19), (.12, .10, .025), M("trim_black"), .01)
+        for d in (2.30, 3.18):
+            box("handle", (s*.925, car.Y(d), 1.10), (.02, .13, .03), M("paint_body"), .006)
+        tube("step", [(s*.86, car.Y(1.34), .27), (s*.95, car.Y(1.42), .25), (s*.95, car.Y(3.12), .25), (s*.86, car.Y(3.20), .27)],
+             .026, M("chrome"))
+        box("wiper", (s*.28, car.Y(1.33), 1.215), (.62, .015, .012), M("trim_black"), rot=(0, 0, s*.1))
+    box("signbase", (0, car.Y(2.62), 1.650), (.34, .42, .04), M("paint_body"), .01)
+    frustum("sign", (0, car.Y(2.62), 1.67), (.15, .19), (.09, .14), .13, M("sign_white"))
+    for d in (AF, AR):
+        cyl_obj("axle", .04, TRACK - .2, (0, car.Y(d), R), M("trim_black"), "X", 10)
+    tires(car, (AF, AR), R, TW, TRACK)
+    export("g_rav4taxi_b.glb")
+
 # ================================================================== main
 if __name__ == "__main__":
     for name in WANT:
