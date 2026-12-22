@@ -1648,6 +1648,18 @@
    "color": "#F3F4F1",
    "model": "models/g_kuga_t3.glb",
    "notes": "第三代 Kuga（CX482，2024 年式小改前車頭）：車長 4614 mm、車寬 1883 mm（含後照鏡約 220 cm）、車高約 1678 mm、軸距 2710 mm。白色。模型是 Roy 用 Tripo 做的（2026-12-22），四顆輪子拆開、開車時會轉；舊的 Blender 版留在 models/g_kuga_b.glb。"
+  },
+  "g_rav4taxi": {
+   "name": "Toyota RAV4 計程車（黃白）",
+   "cat": "車輛",
+   "shape": "box",
+   "w": 203,
+   "d": 462.4,
+   "h": 180,
+   "color": "#ECA900",
+   "rim": "#6E7174",
+   "model": "models/g_rav4taxi_b.glb",
+   "notes": "第五代 RAV4（XA50 油電）計程車：車長 4600 mm、車寬 1855 mm（含後照鏡約 203 cm）、車高 1685 mm（加車頂燈約 180 cm）、軸距 2690 mm。黃色車身、白色前後保桿、黑色輪拱與側裙、銀色側踏板、深灰鋁圈。Blender 依 Roy 的六視圖建模（tools/blender_cars.py build_rav4taxi，2026-12-22）；四顆輪子開車時會轉。"
   }
  },
  "layouts": {
