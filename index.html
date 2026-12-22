@@ -11947,7 +11947,7 @@ function fieldFinish(root,g){
    rivet.dispose();cap.dispose()
  }
  if(!tires.length)return;
- const rubber=new T.MeshStandardMaterial({color:0x181919,roughness:.91}),rib=new T.MeshStandardMaterial({color:0x242522,roughness:.82}),alloy=new T.MeshStandardMaterial({color:0xa8a79e,metalness:.81,roughness:.34}),hub=new T.MeshStandardMaterial({color:0x43453f,metalness:.62,roughness:.52});
+ const rubber=new T.MeshStandardMaterial({color:0x181919,roughness:.91}),rib=new T.MeshStandardMaterial({color:0x242522,roughness:.82}),alloy=new T.MeshStandardMaterial({color:g.rim?new T.Color(g.rim):0xa8a79e,metalness:g.rim?.45:.81,roughness:g.rim?.5:.34}),hub=new T.MeshStandardMaterial({color:g.rim?new T.Color(g.rim).multiplyScalar(.8):0x43453f,metalness:.62,roughness:.52});/* g.rim: wheel colour, e.g. black steel wheels */
  for(const b of tires){
    const dim=b.getSize(new V()),p=b.getCenter(new V()),spare=dim.z<dim.x,side=spare?1:Math.sign(p.x);
    const radius=dim.y/2,w=spare?dim.z:dim.x,cap=w*.5*side,rotor=new T.Group(),batches=new Map();
