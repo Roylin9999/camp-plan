@@ -204,6 +204,33 @@ body.explore .joyHint{display:none}
  .sampleText span{font-size:12px}
 }
 @media(max-height:540px) and (orientation:landscape){.sampleText small{display:none}}
+
+/* share page: louder play button + call-to-action */
+#stage #viewSeg button.playHot:not([aria-pressed=true]){color:#1d140a!important;background:linear-gradient(135deg,#ffcf5a,#ff8a3d);font-weight:700;animation:playHot 1.8s ease-in-out infinite}
+@keyframes playHot{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+#playCta{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:calc(100% - 24px)}
+#playCta[hidden]{display:none}
+#playCtaBtn{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 22px 12px 16px;border:0;border-radius:999px;color:#1d140a;background:linear-gradient(135deg,#ffd76a,#ff8a3d);box-shadow:0 8px 28px #0006,0 0 0 0 #ffb34a99;animation:ctaPulse 2s ease-out infinite;font-family:inherit}
+#playCtaBtn:hover{filter:brightness(1.08)}
+#playCtaBtn .pcIcon{font-size:30px;line-height:1}
+#playCtaBtn .pcTxt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+#playCtaBtn b{font-size:20px;letter-spacing:.08em}
+#playCtaBtn small{font-size:12px;opacity:.8}
+#playCtaBtn .pcGo{font-size:18px;margin-left:4px}
+@keyframes ctaPulse{0%{box-shadow:0 8px 28px #0006,0 0 0 0 #ffb34ab0}70%{box-shadow:0 8px 28px #0006,0 0 0 18px #ffb34a00}100%{box-shadow:0 8px 28px #0006,0 0 0 0 #ffb34a00}}
+#playCta .pcTip,#pauseTip{margin:0;padding:7px 13px;border-radius:10px;font-size:13px;color:#fff;background:#11231dcc;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);text-align:center;line-height:1.5}
+#playCta .pcTip b{color:#ffd76a;font-weight:600}
+#playCta kbd,#pauseTip kbd{display:inline-block;padding:0 6px;border-radius:5px;background:#fff2;border:1px solid #fff6;font:inherit;font-size:12px}
+.pcTouch{display:none}
+@media (pointer:coarse){.pcTouch{display:inline}.pcDesk{display:none}}
+#playHud #pauseTip{position:absolute;pointer-events:none;top:max(31px,calc(env(safe-area-inset-top) + 7px));right:max(78px,calc(env(safe-area-inset-right) + 54px));white-space:nowrap;animation:tipNudge 1.2s ease-in-out infinite}
+#playHud #pauseTip[hidden]{display:none}
+@keyframes tipNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+@media (max-width:700px),(max-height:540px){
+ #playCtaBtn{padding:10px 18px 10px 13px;gap:9px}#playCtaBtn .pcIcon{font-size:24px}#playCtaBtn b{font-size:17px}
+ #playCta .pcTip{font-size:12px;max-width:92vw;white-space:normal}
+ #playHud #pauseTip{top:max(19px,calc(env(safe-area-inset-top) + 7px));right:68px;font-size:12px}
+}
 </style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 
@@ -649,7 +676,7 @@ body.campPaused #playHud>:not(#panel){visibility:hidden}
           <button data-v="free" aria-pressed="false" title="自由飛行視角">自由</button>
           <button data-v="walk" aria-pressed="false" title="160 cm 眼高的人物視角">人物</button>
           <button data-v="photo" aria-pressed="false">照片</button>
-          <button data-v="play" aria-pressed="false" title="第三人稱遊玩模式：操控角色在營地走動">遊玩</button>
+          <button data-v="play" class="playHot" aria-pressed="false" title="第三人稱遊玩模式：操控角色在營地走動">🎮 遊玩</button>
         </div>
         <button class="sndBtn" id="sndBtn" title="投影聲音" aria-label="投影聲音" hidden>🔊 聲音開</button>
         <button class="tbBtn" id="tbBtn" title="顯示選項" aria-label="顯示選項">⚙︎</button>
@@ -665,6 +692,10 @@ body.campPaused #playHud>:not(#panel){visibility:hidden}
         </div>
       </div>
       <div class="labels" id="labels"></div>
+      <div id="playCta" hidden>
+        <button id="playCtaBtn" type="button"><span class="pcIcon">🎮</span><span class="pcTxt"><b>進入遊玩</b><small>操控角色，走進這個營地</small></span><span class="pcGo">▶</span></button>
+        <p class="pcTip"><span class="pcDesk">進入後按 <kbd>Esc</kbd></span><span class="pcTouch">進入後點右上角 <kbd>⏸</kbd></span>，可切換<b>男生／女生</b>與<b>第一人稱／第三人稱視角</b></p>
+      </div>
       <div class="hud" id="hud"><div class="scale" id="scale"><div class="bar" id="scaleBar"></div><span id="scaleTxt">100 cm</span></div><div class="coord" id="coord">X — · Y —</div></div>
       <div class="fpTouch" id="fpTouch" hidden>
         <div class="fpAct" id="fpAct">
@@ -690,7 +721,7 @@ body.campPaused #playHud>:not(#panel){visibility:hidden}
       </div>
       <div class="fieldControls"><button id="inspectTent" hidden><i data-glyph="tent"></i><span>帳篷特寫</span></button><select class="lightPicker" aria-label="預覽光線"></select><button class="quality" title="切換畫質"></button></div>
       <div class="playHud" id="playHud">
-        <button id="pauseBtn" aria-label="暫停與設定" title="營地手冊　Esc"><i data-glyph="pause"></i></button>
+        <button id="pauseBtn" aria-label="暫停與設定" title="營地手冊　Esc"><i data-glyph="pause"></i></button><span id="pauseTip" hidden><span class="pcDesk">按 <kbd>Esc</kbd> </span>換男生／女生・切換視角 →</span>
 <div id="panel" hidden><section id="campMenu" role="dialog" aria-modal="true" aria-label="營地手冊">
 <div class="menuHead"><div class="signature"><i data-glyph="mark"></i>ALPINE</div><button id="resume"><i data-glyph="play"></i>繼續遊玩</button></div>
 <div class="menuColumns">
@@ -714,7 +745,7 @@ body.campPaused #playHud>:not(#panel){visibility:hidden}
 <p class="subtle">重新遊玩或離開會結束這次進度，編輯過的場景會保留。</p></div>
 </div></section></div>
 <div id="aimHud" hidden><div><b id="crack"></b><span id="powerCue"></span></div><div class="woodLine"><i id="lineNeedle"></i></div><div class="strength"><i id="charge"></i></div></div>
-<div class="playGuide" id="trailHelp"><kbd>WASD</kbd> 移動　 拖曳轉向　 <kbd>E</kbd> 互動　 <kbd>X</kbd> 換目標　 <kbd>Esc</kbd> 手冊</div>
+<div class="playGuide" id="trailHelp"><kbd>WASD</kbd> 移動　 拖曳轉向　 <kbd>E</kbd> 互動　 <kbd>X</kbd> 換目標　 <kbd>Esc</kbd> 換角色・視角</div>
 <div id="sleepFade" hidden></div>
 
 <div class="playTop"><div class="playClock" id="playClock">--:--</div><canvas id="miniMap" width="236" height="236" aria-label="小地圖"></canvas><div class="playWhere" id="playWhere"></div><div id="task" hidden></div></div>
@@ -11137,7 +11168,18 @@ function setView(v){
   U.view=v; saveUI(); [...$("#viewSeg").children].forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
   $("#photoPanel").hidden = v!=="photo"; topCtl.enabled = v==="top"; perCtl.enabled = v==="3d" || U.tab==="gear";
   $("#scale").hidden = v!=="top"; if(v==="free"||v==="walk"||v==="play") fpEnter(v); rebuildScene(); updateOverlay();
+  playCtaSync();
 }
+/* share page: big 進入遊玩 button outside play; a short hint by the ⏸ button after entering */
+var pauseTipT=0;
+function playCtaSync(){
+  const play=U.tab==="layout"&&U.view==="play";
+  $("#playCta").hidden = !RO || play || !(S.ready&&S.layouts[U.layoutId]);
+  clearTimeout(pauseTipT); $("#pauseTip").hidden=!play;
+  if(play) pauseTipT=setTimeout(()=>{$("#pauseTip").hidden=true},12000);
+}
+$("#playCtaBtn").addEventListener("click",()=>{ if(U.tab!=="layout")setTab("layout"); setView("play"); resize(); });
+$("#pauseBtn").addEventListener("click",()=>{ clearTimeout(pauseTipT); $("#pauseTip").hidden=true; });
 /* phone layout: ☰ toggles the side panel (a slide-over drawer when the phone is sideways), ⚙ shows the toolbar options, ⛶ goes full screen */
 const landPhone = matchMedia("(orientation:landscape) and (max-height:540px)");
 function toggleSide(force){ if(landPhone.matches){ const on = force!==undefined ? force : !document.body.classList.contains("sideOpen"); document.body.classList.toggle("sideOpen", on); }
@@ -11148,7 +11190,7 @@ $("#sideBtn").addEventListener("click", e => { e.stopPropagation(); toggleSide()
 if(RO){ $("#roBadge").hidden=false; $("#shareBtn").remove();
   /* viewers can try other skies; this only changes their own screen and is never saved */
   const sel=$("#roSky"); sel.innerHTML=`<option value="">配置圖預設</option>`+SKIES.filter(([k])=>k!=="color").map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
-  sel.onchange=()=>{ U.skyView=sel.value||null; rebuildScene(); }; document.querySelectorAll(".roOnly").forEach(el=>el.hidden=false); }
+  sel.value="sunset"; sel.onchange=()=>{ U.skyView=sel.value||null; lightChoice=""; document.querySelectorAll(".lightPicker").forEach(i=>i.value=""); rebuildScene(); }; document.querySelectorAll(".roOnly").forEach(el=>el.hidden=false); }
 else $("#shareBtn").addEventListener("click", () => {
   const L=curLayout(); if(!L) return; const base=location.href.split("#")[0].split("?")[0], link=base+"?view="+encodeURIComponent(U.layoutId)+"&mode=play";
   const box=document.createElement("div"); box.className="shareBox";
@@ -11441,7 +11483,7 @@ function retroAfterBuild(){
 const T=THREE, V=T.Vector3, TAU=Math.PI*2;
 const alpine=()=>U.tab==='layout' && !retroOn() && ['3d','play','free','walk'].includes(U.view);
 const mobile=matchMedia('(pointer:coarse)').matches;
-let quality=mobile?'balanced':'high', lightChoice='', clean=false, chase=null;
+let quality=mobile?'balanced':'high', lightChoice=RO?'sunset':'',/* share page opens at sunset */ clean=false, chase=null;
 const mood=()=>lightChoice || U.skyView || curLayout()?.sky || 'day';
 const nightfall=()=>['dusk','night'].includes(mood());
 const texCache=new Map();
@@ -14408,6 +14450,7 @@ const options='<option value="">依配置</option><option value="day">晴天</op
 for(const el of document.querySelectorAll('.lightPicker')){
   el.innerHTML=options;
   el.onchange=()=>{lightChoice=el.value;document.querySelectorAll('.lightPicker').forEach(i=>i.value=lightChoice);rebuildScene();el.blur()};
+  el.value=lightChoice;
 }
 function setQuality(q){
   quality=q; document.querySelectorAll('.quality').forEach(el=>el.textContent=quality==='high'?'高畫質':'流暢');
@@ -14633,7 +14676,8 @@ document.addEventListener('keydown',e=>{
 /* boot */
 const _renderAll = renderAll; let firstFit = false;
 renderAll = function(){ _renderAll(); if(!firstFit && S.ready && curLayout()){ firstFit = true; fitView();
-  if((new URLSearchParams(location.search).get("mode")!=="studio")||new URLSearchParams(location.search).get("mode")==="play"){setView("play");resize();if(!new URLSearchParams(location.search).has("mode"))lobby()}
+  if(RO){setView("3d");resize();fitView();}
+  else if((new URLSearchParams(location.search).get("mode")!=="studio")||new URLSearchParams(location.search).get("mode")==="play"){setView("play");resize();if(!new URLSearchParams(location.search).has("mode"))lobby()}
 } };
 $("#optRoof").checked = U.showRoof; $("#optFab").value = Math.round(U.fabricOp*100);
 setView(U.view); resize(); fitView(); loop(); updateOverlay();
