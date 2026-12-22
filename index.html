@@ -12829,7 +12829,7 @@ const Wild=(()=>{
      cyl(t,m.hide,1.3,1.1,0,3,5,12)
    }
    t.position.set(k==='axe'?-17:0,k==='axe'?62:64,0);if(k==='axe')t.rotation.z=-PI/2;
-   r.tools.set(i,t)
+   if(k==='axe')t.userData.axe=true;r.tools.set(i,t)
  }
  function stump(i){
    const g=group(r.fx,base(i),rot(yaw(i)));
@@ -14139,6 +14139,12 @@ function init(state){
  }
  if(r.racks.length&&!r.stumps.length){
    const b=r.racks[0],p=at(base(b),yaw(b),95);stump({...b,x:p.x,y:p.z,uid:b.uid+'-stump',gearId:'g_field_stump'})
+ }
+ // A woodpile with no axe in the scene still gets one, on a small bench on the far side of the pile.
+ if((r.racks.length||r.stumps.length)&&![...r.tools.values()].some(t=>t.userData.axe)){
+   for(const [id,g] of Object.entries(toolsCatalog))S.gear[id]??={...g};
+   const b=r.racks[0]||r.stumps[0],p=at(base(b),yaw(b),r.racks.length?-110:-90);
+   workbench({...b,x:p.x,y:p.z,uid:b.uid+'-axe',gearId:'g_field_axe',action:'auto'},'axe')
  }
  r.bottle=group(r.fx);cyl(r.bottle,m.edge,5,20);cyl(r.bottle,m.hide,4.1,3,0,11);
  const waterMat=mat(0xc0e4ea,.1,.18);waterMat.transparent=true;waterMat.opacity=.61;waterMat.depthWrite=false;
