@@ -12308,7 +12308,11 @@ const heroSkin=(()=>{
   const S=hips.b.parent.getWorldScale(new V()).x;
   for(const e of list){
    e.local=e.b.position.clone();
-   const name=e.b.name.replace(/^mixamorig:?/,''),m=map[name];
+   const name=e.b.name.replace(/^mixamorig:?/,''),m=map[name],arm=name.match(/^(Left|Right)(Arm|ForeArm|Hand)$/);
+   if(arm){const kid=e.b.children.find(c=>c.isBone&&!/Thumb/.test(c.name))||e.b.children.find(c=>c.isBone),inv=e.rest.clone().invert();
+    // thumb side of the hand (pinky to index) and the bone's own axis, both in this bone's frame
+    e.palm=wp(arm[1]+'HandIndex1').sub(wp(arm[1]+'HandPinky1')).applyQuaternion(inv).normalize();
+    e.axis=kid?kid.getWorldPosition(new V()).sub(e.b.getWorldPosition(new V())).applyQuaternion(inv).normalize():null}
    if(!Array.isArray(m)||!m[2])continue;
    const kid=e.b.children.find(c=>c.isBone),end=kid?.children.find(c=>c.isBone);if(!kid||!end)continue;
    if(/(Arm|UpLeg)$/.test(name)&&!/ForeArm$/.test(name))e.ik={limb:m[0],mid:m[2],end:m[0].startsWith('arm')?'hand':'ankle',l1:kid.position.length()*S,l2:end.position.length()*S,dir:kid.position.clone().normalize()};
@@ -12339,7 +12343,8 @@ const heroSkin=(()=>{
    if(e.ik){
     const part=hero[e.ik.limb],goal=rel(part[e.ik.end]),mid=rel(part[e.ik.mid]);
     if(e.ik.end==='ankle')goal.addScaledVector(mid.clone().sub(goal).normalize(),rig.hips.ankleLift);
-    else if(reachW<1){const k=(e.ik.l1+e.ik.l2)/54,own=rel(part.hand).sub(rel(part.sh)).multiplyScalar(k).add(here);goal.lerp(own,1-reachW)}
+    else if(reachW<1){const k=(e.ik.l1+e.ik.l2)/54,sh=rel(part.sh),own=rel(part.hand).sub(sh).multiplyScalar(k).add(here);goal.lerp(own,1-reachW);
+     mid.lerp(rel(part.el).sub(sh).add(here).add(o.set(0,0,-6)),1-reachW)}
     const {l1,l2}=e.ik,d=goal.clone().sub(here),dist=Math.min(Math.max(d.length(),.01),l1+l2-.01),u=d.normalize();
     const along=(l1*l1-l2*l2+dist*dist)/(2*dist),h=Math.sqrt(Math.max(0,l1*l1-along*along));
     const w=mid.sub(here);w.addScaledVector(u,-w.dot(u));if(w.lengthSq()<1e-6)w.set(0,0,1);w.normalize();
@@ -12349,6 +12354,12 @@ const heroSkin=(()=>{
    }else if(e.lower&&limbs[e.lower.limb]){
     const l=limbs[e.lower.limb];
     want.premultiply(fix.setFromUnitVectors(e.lower.dir.clone().applyQuaternion(want),l.end.clone().sub(here).normalize()))
+   }
+   if(e.axis&&reachW<1){
+    const a=e.axis.clone().applyQuaternion(want),pv=e.palm.clone().applyQuaternion(want),t=o.set(0,0,1);
+    pv.addScaledVector(a,-pv.dot(a));t.addScaledVector(a,-t.dot(a));
+    if(pv.lengthSq()>1e-4&&t.lengthSq()>1e-4){pv.normalize();t.normalize();
+     const ang=Math.atan2(new V().crossVectors(pv,t).dot(a),pv.dot(t))*(1-reachW);want.premultiply(fix.setFromAxisAngle(a,ang))}
    }
    e.b.quaternion.copy(parent).invert().multiply(want);cur.set(e.b,want.clone());at.set(e.b,here)
   }
