@@ -750,6 +750,101 @@ def build_kuga():
     export("g_kuga_b.glb")
 
 
+
+# ================================================================== CMC J Space, redrawn from Roy's front/side/top views (2026-12-22)
+# Side view scale ~4.26 mm/px both ways (length 4165 mm, height 1955 mm). The bull bar is Roy's own add-on and is
+# a separate part: build_jspace2(bar=False) gives the stock van of the drawing.
+def build_jspace2(bar=True, out="g_jspace_b2.glb"):
+    reset(); base_mats("#F0F1EE", "#5F7078")
+    mat("grille_hex", "#3B3D40", .45, .35)
+    F = .15 if bar else 0.0
+    L = 4.165 + F; car = Car(L)
+    R, TW, TRACK = .29, .185, 1.46
+    AF, AR = F + .62, F + 3.38
+    E = L - .004
+    D = lambda d: F + d
+    ks = {
+        "zb":   [(D(0), .30), (D(.2), .31), (D(.45), .34), (D(3.9), .34), (E, .32)],
+        "zs":   [(D(0), .70), (D(.05), .80), (D(.10), .92), (D(.20), 1.08), (D(.31), 1.19), (D(.48), 1.29), (D(1.0), 1.30),
+                 (D(1.7), 1.33), (D(2.0), 1.36), (E, 1.36)],
+        "zt":   [(D(0), .70), (D(.05), .80), (D(.10), .92), (D(.20), 1.08), (D(.31), 1.19), (D(.48), 1.29), (D(.99), 1.79),
+                 (D(1.10), 1.90), (D(1.25), 1.947), (D(3.95), 1.947), (E, 1.90)],
+        "hw":   [(D(0), .78), (D(.06), .82), (D(.2), .8425), (D(4.0), .8425), (E, .83)],
+        "gw":   [(D(0), .70), (D(.48), .74), (D(1.0), .745), (E, .745)],
+        "sh":   [(D(0), .015), (E, .015)],
+        "rb":   [(D(0), .05), (E, .05)],
+        "rt":   [(D(0), .04), (D(.48), .04), (D(1.1), .10), (E, .10)],
+        "crown": [(D(0), .0), (D(.2), .015), (D(.48), .0), (D(1.25), .02), (E, .02)],
+        "wt":   [(D(0), 0), (D(.99), 0), (D(1.10), .12), (E, .12)],
+    }
+    body = loft(car, "body", ks, D(0), E, .04, lambda d, r, s: "paint_body",
+                extra_d=(D(.31), D(.48), D(.99), D(1.10), D(1.25), D(3.95)))
+    arch_cut(car, body, AF, .34, .8425, .28, R + .01)
+    arch_cut(car, body, AR, .34, .8425, .28, R + .01)
+    smooth(body)
+    T = bvh(body)
+    # glass: windshield, front door glass with sloped front edge, sliding-door glass, quarter glass with a round rear corner
+    decal(car, T, "wsrubber", rounded([(-.73, 1.29), (.73, 1.29), (.69, 1.81), (-.69, 1.81)], .05), "front", M("trim_black"), .003, step=.03)
+    decal(car, T, "glass", rounded([(-.71, 1.31), (.71, 1.31), (.67, 1.79), (-.67, 1.79)], .04), "front", M("glass"), .007, step=.03)
+    window(car, T, [(D(1.00), 1.33), (D(1.69), 1.34), (D(1.69), 1.82), (D(1.14), 1.82)], rr=.03)
+    window(car, T, [(D(1.86), 1.36), (D(2.78), 1.36), (D(2.78), 1.82), (D(1.86), 1.82)], rr=.04)
+    window(car, T, [(D(2.91), 1.36), (D(3.66), 1.36), (D(3.78), 1.46), (D(3.78), 1.82), (D(2.91), 1.82)], rr=.06)
+    decal(car, T, "rearrubber", rect(-.68, 1.40, .68, 1.86, .06), "rear", M("trim_black"), .003)
+    decal(car, T, "glass", rect(-.66, 1.42, .66, 1.84, .05), "rear", M("glass"), .006)
+    # face: hex grille trapezoid with the badge, tall headlamps with an L-shaped light guide, black intake, round fogs
+    decal(car, T, "grille", [(-.44, .85), (.44, .85), (.47, 1.175), (-.47, 1.175)], "front", M("grille_hex"), .006, step=.025)
+    mat("grille_hi", "#8A8E92", .4, .35)
+    for i in range(3):                                     # faceted 3D-diamond grille: lighter diamonds on the darker panel
+        z = .905 + i*.09
+        for j in range(-4, 5):
+            x = j*.095 + (.0475 if i % 2 else 0)
+            if abs(x) > .40 or (i == 1 and abs(x) < .1):
+                continue
+            decal(car, T, "hexhi", [(x - .042, z + .04), (x, z + .002), (x + .042, z + .04), (x, z + .078)], "front", M("grille_hi"), .009, step=.02)
+    decal(car, T, "badge", [(-.075, 1.02), (0, 1.055), (.075, 1.02), (0, .985)], "front", M("chrome"), .013, step=.02)
+    for s in (-1, 1):
+        pl = "R" if s > 0 else "L"
+        decal(car, T, "headlight", [(s*.49, .89), (s*.80, .89), (s*.835, .98), (s*.835, 1.20), (s*.49, 1.20)], "front", M("headlight"), .008, step=.025)
+        decal(car, T, "drl", [(s*.49, 1.16), (s*.83, 1.16), (s*.83, 1.19), (s*.49, 1.19)], "front", M("chrome"), .011, step=.02)
+        decal(car, T, "drl2", [(s*.49, .92), (s*.52, .92), (s*.52, 1.19), (s*.49, 1.19)], "front", M("chrome"), .011, step=.02)
+        decal(car, T, "lampblack", ellipse(s*.69, 1.04, .045, .045, 14), "front", M("trim_black"), .010, step=.02)
+        decal(car, T, "fogring", ellipse(s*.64, .47, .075, .075, 18), "front", M("trim_black"), .006)
+        decal(car, T, "fog", ellipse(s*.64, .47, .048, .048, 16), "front", M("headlight"), .009)
+        decal(car, T, "hlside", [(D(.10), .92), (D(.28), 1.08), (D(.30), 1.18), (D(.10), 1.0)], pl, M("headlight"), .008, step=.02)
+        decal(car, T, "tail", rect(s*.77 - .07, .99, s*.77 + .07, 1.39, .02), "rear", M("lamp_red"), .008)
+        decal(car, T, "tailside", rect(D(3.98), .99, D(4.14), 1.39, .02), pl, M("lamp_red"), .008, step=.02)
+        decal(car, T, "tailw", rect(s*.77 - .05, 1.02, s*.77 + .05, 1.08, .01), "rear", M("headlight"), .010)
+        decal(car, T, "rail", rect(D(2.92), 1.005, D(3.85), 1.035, .012), pl, M("trim_black"), .006)
+        strip(car, T, "seam", [(D(.70), 1.29), (D(.70), .37), (D(2.90), .37), (D(2.90), 1.86)], .006, pl, M("seam"))
+        strip(car, T, "seam", [(D(1.78), .37), (D(1.78), 1.86)], .006, pl, M("seam"))
+        strip(car, T, "seam", [(D(1.56), .40), (D(1.56), .70), (D(1.76), .70)], .005, pl, M("seam"))
+        decal(car, T, "sill", rect(D(.80), .34, D(3.05), .39, .01), pl, M("plastic_dark"), .004)
+        box("handle", (s*.85, car.Y(D(1.92)), 1.12), (.014, .11, .03), M("trim_black"), .004)
+        box("handle", (s*.85, car.Y(D(1.65)), 1.12), (.014, .11, .03), M("trim_black"), .004)
+        box("mirrorarm", (s*.86, car.Y(D(.86)), 1.33), (.10, .06, .04), M("trim_black"))
+        box("mirror", (s*.93, car.Y(D(.83)), 1.41), (.10, .12, .22), M("trim_black"), .025)
+        box("wiper", (s*.25, car.Y(D(.52)), 1.33), (.6, .015, .012), M("trim_black"), rot=(0, 0, s*.1))
+    decal(car, T, "intake", rect(-.41, .56, .41, .72, .03), "front", M("trim_black"), .006)
+    decal(car, T, "lowlip", rect(-.78, .30, .78, .41, .03), "front", M("plastic_dark"), .005)
+    decal(car, T, "plate", rect(-.17, .42, .17, .58), "front", M("plate"), .010)
+    decal(car, T, "rplate", rect(-.17, .76, .17, .86), "rear", M("plate"), .006)
+    decal(car, T, "rhandle", rect(-.18, .93, .18, .97, .01), "rear", M("chrome"), .009)
+    decal(car, T, "rbumper", rect(-.82, .30, .82, .46, .03), "rear", M("plastic_dark"), .005)
+    if bar:   # Roy's black bull bar
+        mat("bullbar", "#1B1D1E", .5, .3)
+        for s in (-1, 1):
+            tube("bullbar", [(s*.55, car.Y(F) + .02, .36), (s*.55, car.Y(.04), .40), (s*.55, car.Y(.03), .70),
+                             (s*.44, car.Y(.03), .74)], .025, M("bullbar"))
+        tube("bullbar", [(-.44, car.Y(.03), .74), (.44, car.Y(.03), .74)], .025, M("bullbar"))
+        tube("bullbar", [(-.55, car.Y(.04), .52), (.55, car.Y(.04), .52)], .02, M("bullbar"))
+    for d in (AF, AR):
+        cyl_obj("axle", .04, TRACK - .2, (0, car.Y(d), R), M("trim_black"), "X", 10)
+    tires(car, (AF, AR), R, TW, TRACK)
+    export(out)
+
+def build_jspace2_nobar():
+    build_jspace2(False, "g_jspace_b2_nobar.glb")
+
 # ================================================================== main
 if __name__ == "__main__":
     for name in WANT:
