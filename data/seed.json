@@ -1647,7 +1647,7 @@
    "h": 167.8,
    "color": "#F3F4F1",
    "model": "models/g_kuga_t3.glb",
-   "notes": "第三代 Kuga（CX482，2024 年式小改前車頭：左右分開的頭燈、大水箱罩鍍鉻橫條）：車長 4614 mm、車寬 1883 mm、車高約 1666 mm、軸距 2710 mm。佔地寬 214 含後照鏡。白色車身、黑色輪拱與下護板、車頂架。Blender 依 Kuga 實車照片建模（tools/blender_cars.py）；四顆輪子開車時會轉。車頭朝畫面上方（-Y）。"
+   "notes": "第三代 Kuga（CX482，2024 年式小改前車頭）：車長 4614 mm、車寬 1883 mm（含後照鏡約 220 cm）、車高約 1678 mm、軸距 2710 mm。白色。模型是 Roy 用 Tripo 做的（2026-12-22），四顆輪子拆開、開車時會轉；舊的 Blender 版留在 models/g_kuga_b.glb。"
   }
  },
  "layouts": {
