@@ -182,11 +182,11 @@ const MODE = 'win';     // 'win' = 輸的錢給贏家，'pot' = 進公基金
 const SHARE_URL = 'https://roylin9999.github.io/camp-plan/big2.html';
 const ROOM = 'campplan_big2'; // 雲端資料的名稱，想另開一份就改掉（要以 campplan_ 開頭）
 // IG 圖的背景照片（1080×1920），留空就用內建的薑餅人；例：'big2-win.jpg'
-const PIC_WIN = '';
-const PIC_LOSE = '';
+const PIC_WIN = 'big2-win.jpg';
+const PIC_LOSE = 'big2-lose.jpg';
 /* ============================================================== */
 
-const VERSION = 5;      // 改版時和 big2-version.txt 一起加 1，大家的手機會自動換新
+const VERSION = 6;      // 改版時和 big2-version.txt 一起加 1，大家的手機會自動換新
 const $=i=>document.getElementById(i), KEY='big2-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const INK=['#17694b','#c3202f'];
@@ -419,11 +419,12 @@ async function poster(){
   const words={win:['我玩大老二',pot?'一毛不用付':'贏了','快恭喜我吧！'],lose:['我玩大老二','輸了','哭哭，求拍拍'],even:['我玩大老二','白忙一場','求安慰，也求恭喜']}[kind];
   $('post').querySelector('h2').textContent=good?'炫耀一下':kind==='lose'?'哭哭討拍':'打平留念';
   await Promise.race([Promise.all([document.fonts.load(`900 80px "Noto Sans TC"`,words.join('')+line+'元局玩贏聖誕露營大老二第'),document.fonts.load('900 200px Fraunces','0123456789+-')]).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
-  const src=(good?PIC_WIN:PIC_LOSE)||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(good?'win':'lose'));
-  const bg=pics[src]??=await pic(src),c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');
+  const drawn=()=>pic('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(good?'win':'lose'))),src=good?PIC_WIN:PIC_LOSE;
+  // 訊號太弱、照片載不到時，改用內建的薑餅人
+  const bg=pics[src]||(src?await Promise.race([pic(src),new Promise((_,no)=>setTimeout(no,12000))]).then(i=>pics[src]=i).catch(drawn):await drawn()),c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');
   const k=Math.max(1080/bg.width,1920/bg.height);g.drawImage(bg,(1080-bg.width*k)/2,(1920-bg.height*k)/2,bg.width*k,bg.height*k);
   g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
-  const dark=good?'#5e0913':'#071c2b',hot=good?'#ffe27a':'#9fe0fb';
+  const dark=good?'#5e0913':'#050b33',hot=good?'#ffe27a':'#9fe0fb';
   const put_=(t,x,y,size,color,edge,rot=0,max=960,font=F)=>{g.save();g.translate(x,y);g.rotate(rot*Math.PI/180);g.font=`900 ${size}px ${font}`;const w=g.measureText(t).width;if(w>max){size*=max/w;g.font=`900 ${size}px ${font}`}
     if(edge){g.lineWidth=edge*2;g.strokeStyle=dark;g.fillStyle=dark;g.strokeText(t,0,edge*.35);}g.fillStyle=color;g.fillText(t,0,0);g.restore()};
   put_(words[0],540,335,92,'#fff',12);
@@ -436,7 +437,7 @@ async function poster(){
   g.save();g.translate(540,1712);g.rotate((good?-3:2)*Math.PI/180);g.font=`900 96px ${F}`;const bw=Math.min(1000,g.measureText(words[2]).width+110);
   g.fillStyle=dark;g.beginPath();g.roundRect(-bw/2,-82+12,bw,164,82);g.fill();g.fillStyle='#fff';g.beginPath();g.roundRect(-bw/2,-82,bw,164,82);g.fill();g.restore();
   put_(words[2],540,1746,96,good?'#c3202f':'#1b5f86',0,good?-3:2,900);
-  const d=new Date();put_(`玩 ${my.play} 局贏 ${my.wins} 局，聖誕露營 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,540,1868,38,good?'#fff':'#12394b',good?7:0,0,980);
+  const d=new Date();put_(`玩 ${my.play} 局贏 ${my.wins} 局，聖誕露營 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,540,1868,38,'#fff',7,0,980);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));file=new File([blob],good?'big2-win.jpg':'big2-lose.jpg',{type:'image/jpeg'});
   const old=$('pic').src;$('pic').src=URL.createObjectURL(blob);if(old.startsWith('blob:'))URL.revokeObjectURL(old);
 }
