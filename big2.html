@@ -6,7 +6,9 @@
 <meta name="claude:search" content="大老二（Big Two）撲克牌記帳頁。每個人用自己的手機登記剩幾張牌，可標記雙倍，贏家按「我贏了」再按「登記這局」收尾，沒登記的人當作這局沒玩，並算出每個人的輸贏金額和最後誰要付誰多少。可修改或刪除每局紀錄、調整一張牌多少錢、增減玩家。聖誕夜露營風格：雪地松林與帳篷插畫、左右滑動的聖誕球數字滾輪，贏家的牌會戴上聖誕帽。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:title" content="聖誕大老二記帳"><meta property="og:description" content="點開就能一起看輸贏，每支手機同步"><meta property="og:image" content="https://roylin9999.github.io/camp-plan/big2-cover.jpg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
+<link rel="preload" as="script" href="vendor/firebase-app-compat.js"><link rel="preload" as="script" href="vendor/firebase-firestore-compat.js">
+<link rel="apple-touch-icon" href="big2-icon.png"><link rel="icon" href="big2-icon.png"><meta name="apple-mobile-web-app-title" content="聖誕大老二">
 <style>
 :root{color-scheme:light;--bg:#0e3b2e;--deep:#082a20;--card:#fffdf8;--ink:#14261f;--soft:#5d6b64;--line:#e6e4d9;--red:#c3202f;--hi:#ffe3a0;--tint:#f1efe4}
 *{box-sizing:border-box;min-width:0}
@@ -39,12 +41,13 @@ h1{font-size:clamp(33px,6vw,56px);line-height:1.05}
 main{display:grid;gap:24px;padding-bottom:96px}
 #ask{font-size:25px;line-height:1.3;min-height:33px}
 #tip{font-size:14px;color:#cfe5db;min-height:21px}
-#table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:22px 0 10px}
+#table{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:14px 10px;margin:22px 0 10px}
 .pc{position:relative;background:var(--card);color:var(--ink);aspect-ratio:1/.92;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5.5px var(--c),0 5px 0 var(--deep);transition:transform .15s}
 .pc b{font-size:20px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
 .pc .ic{width:36px;height:36px}
 .pc .big{font-size:36px;line-height:1.05;color:var(--c)}
 .pc small{font-size:13px;color:var(--soft);font-weight:700}
+#table.many{gap:14px 7px}.many .pc{aspect-ratio:auto;height:102px;padding:4px}.many .pc b{font-size:17px}.many .pc .big{font-size:25px}.ten .pc .big{font-size:20px}.ten .pc b{font-size:16px}.many .pc .ic{width:30px;height:30px}.many .hat{width:48px;height:39px;left:-9px;top:-20px}
 .pc.on{transform:translateY(-6px);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5.5px var(--c),0 0 0 4px var(--hi),0 11px 0 var(--deep)}
 .pc.win{background:var(--red);color:#fff;box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 5.5px #ffffffb0,0 5px 0 var(--deep)}.pc.win small{color:#fff}
 .hat{position:absolute;width:62px;height:50px;left:-13px;top:-25px;transform:rotate(-16deg)}
@@ -54,9 +57,10 @@ main{display:grid;gap:24px;padding-bottom:96px}
 #end{background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px 16px;margin-top:14px}#end p{font-weight:700}#end p+p{color:var(--soft);font-weight:500;font-size:14px;margin-top:2px}
 #fin{width:100%;min-height:58px;border-radius:29px;margin-top:12px;font-size:20px;font-weight:900;background:var(--red);color:#fff}#fin:disabled{background:var(--tint);color:var(--soft)}
 #out{background:var(--deep);color:#fff;font-weight:700;padding:0 15px;min-height:56px;border-radius:28px;flex:none}#save{line-height:1.25}
+.row.my{background:#fff3cf;margin:0 -10px;padding-inline:10px;border-radius:10px;border-color:transparent}
 .me{position:absolute;right:-5px;top:-8px;background:var(--hi);color:var(--ink);font-size:13px;font-weight:900;line-height:1;padding:5px 9px;border-radius:12px}
 .pc.wait{background:#dfe6dc}.pc.wait .ic{opacity:.75}
-#who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}#who button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;border-radius:14px;background:var(--tint);color:var(--ink);font-weight:900;font-size:18px}#who button:last-child{grid-column:1/-1;min-height:48px;font-size:16px}#who .ic{width:34px;height:34px;flex:none}
+#who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}#who button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;border-radius:14px;background:var(--tint);color:var(--ink);font-weight:900;font-size:18px}#who button:nth-last-child(-n+2){min-height:48px;font-size:16px}#who .ic{width:34px;height:34px;flex:none}
 #reel{position:relative;margin:0 -16px}
 #reel::before{content:"";position:absolute;inset:9px 0 auto;height:2px;background:#062019}
 #reel::after{content:"";position:absolute;left:50%;top:100%;margin:-6px 0 0 -7px;border:7px solid transparent;border-top:0;border-bottom:9px solid var(--hi)}
@@ -148,8 +152,8 @@ dialog h2{margin:18px 0 6px}dialog .top h2{margin:0}
 .f>span{width:112px;flex:none}
 .qr{max-width:270px;margin:10px auto}.qr svg{display:block;width:100%;height:auto}
 .danger{width:100%;background:#fff;border:1.5px solid var(--red);color:var(--red);font-weight:700;margin-top:14px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;min-height:52px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 0 0 2px #fff}
-#toast button{background:none;color:var(--hi);font-weight:900;padding:0 10px}
+#toast{position:fixed;z-index:9;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;min-height:52px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 0 0 2px #fff}
+#toast button{flex:none;background:none;color:var(--hi);font-weight:900;padding:0 10px}
 </style>
 <dialog id="set">
   <div class="top"><h2>設定</h2><button class="act" id="close">完成</button></div>
@@ -159,7 +163,7 @@ dialog h2{margin:18px 0 6px}dialog .top h2{margin:0}
   <div class="f"><span>一張牌幾元</span><input type="number" id="price" min="1" step="1" inputmode="numeric" aria-label="一張牌幾元"></div>
   <button class="danger" id="reset">結束這場，重新開始</button>
 </dialog>
-<dialog id="ids"><h2 style="margin:0">你是誰？</h2><p>選一次就好，之後這支手機就登記你自己的牌。</p><div id="who"></div></dialog>
+<dialog id="ids"><h2 style="margin:0">你是誰？</h2><p>選一次就好，之後這支手機就登記你自己的牌。</p><div id="who"></div><form class="f" id="newbie" hidden style="margin-top:12px"><input type="text" id="nick" maxlength="12" placeholder="你的名字" aria-label="你的名字" autocomplete="off"><button class="act" id="hi">加入</button></form></dialog>
 <dialog id="join"><div class="top"><h2>一起看輸贏</h2><button class="act" id="jx">完成</button></div><p>用相機掃這個，不用登入。選好自己是誰，每局各自登記剩幾張。</p><div class="qr"><svg viewBox="0 0 185 185" class="segno"><g transform="scale(5)"><path fill="#fffdf8" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#0e3b2e" d="M2 2.5h7m1 0h1m1 0h1m5 0h1m2 0h2m2 0h1m2 0h7m-33 1h1m5 0h1m1 0h4m2 0h1m1 0h2m5 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h4m2 0h2m2 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m6 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h1m3 0h3m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m3 0h2m3 0h2m1 0h1m2 0h1m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m6 0h3m1 0h1m4 0h1m-25 1h1m1 0h2m1 0h3m2 0h3m1 0h5m2 0h3m2 0h1m2 0h1m1 0h2m-32 1h2m2 0h1m2 0h4m1 0h1m3 0h7m2 0h2m1 0h2m1 0h1m-30 1h1m1 0h3m4 0h2m2 0h1m1 0h1m3 0h2m1 0h1m1 0h3m2 0h1m-32 1h1m1 0h1m1 0h1m3 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m-28 1h1m1 0h2m2 0h2m2 0h1m1 0h1m3 0h1m1 0h4m1 0h3m-28 1h1m1 0h2m3 0h2m1 0h1m1 0h1m5 0h2m8 0h2m-32 1h1m1 0h2m2 0h2m11 0h2m1 0h1m3 0h1m2 0h1m-29 1h2m4 0h1m3 0h1m3 0h1m2 0h1m2 0h6m1 0h3m-28 1h1m1 0h2m4 0h1m6 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m-30 1h2m6 0h1m2 0h4m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m2 0h1m-32 1h2m1 0h4m4 0h1m2 0h2m1 0h1m2 0h2m4 0h2m1 0h2m-32 1h4m4 0h1m1 0h2m2 0h1m2 0h3m2 0h2m4 0h1m2 0h2m-33 1h1m1 0h1m2 0h2m1 0h2m3 0h1m1 0h2m4 0h1m1 0h2m4 0h2m1 0h1m-33 1h1m2 0h1m1 0h1m3 0h3m1 0h4m3 0h1m2 0h2m1 0h1m3 0h1m1 0h1m-30 1h1m1 0h5m5 0h1m1 0h4m2 0h2m1 0h2m1 0h1m1 0h2m-32 1h3m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h4m1 0h2m1 0h1m-32 1h1m1 0h1m3 0h1m1 0h2m1 0h2m4 0h1m1 0h1m4 0h5m-21 1h2m1 0h1m1 0h4m2 0h4m1 0h1m3 0h2m-30 1h7m1 0h3m1 0h2m2 0h5m2 0h2m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h2m1 0h1m2 0h3m2 0h1m1 0h2m3 0h4m-32 1h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h6m2 0h6m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h4m2 0h1m1 0h2m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h5m2 0h1m1 0h1m2 0h2m2 0h1m-31 1h1m5 0h1m4 0h4m2 0h1m2 0h1m1 0h3m2 0h2m3 0h1m-33 1h7m1 0h5m1 0h1m1 0h2m1 0h5m4 0h1m1 0h1"/></g></svg></div><button class="wide" id="link">複製連結貼到 LINE</button></dialog>
 <div id="toast" role="status" hidden><span></span><button>復原</button></div>
 
@@ -175,13 +179,14 @@ const SHARE_URL = 'https://roylin9999.github.io/camp-plan/big2.html';
 const ROOM = 'campplan_big2'; // 雲端資料的名稱，想另開一份就改掉（要以 campplan_ 開頭）
 /* ============================================================== */
 
+const VERSION = 4;      // 改版時和 big2-version.txt 一起加 1，大家的手機會自動換新
 const $=i=>document.getElementById(i), KEY='big2-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const INK=['#17694b','#c3202f'];
 const icon=id=>`<svg class="ic" aria-hidden="true"><use href="#i${Math.max(0,S.cfg.players.findIndex(p=>p.id===id))%6}"/></svg>`;
 let S={cfg:{u:0,start:0,price:PRICE,mode:MODE,players:PLAYERS.map((name,i)=>({id:'p'+(i+1),name,on:true}))},rounds:{}};
 const blank=()=>({at:null,edit:null,e:{}}); // at=正在登記誰，edit=正在修改哪一局
-let W=START_AT,X=false,shown,me=null,heard=false;
+let W=START_AT,X=false,shown,last,sure='',me=null,heard=false;
 try{me=localStorage.getItem('big2-me')}catch(e){}
 S.ent={};
 let D=blank(), sync='local';
@@ -222,10 +227,10 @@ function finish(){ // 贏家按「登記這局」
 const tell=(r,undo)=>toast(`第 ${live().findIndex(x=>x.id===r.id)+1} 局記好了，${P(r.win)} ${S.cfg.mode==='pot'?'贏':'收 '+sum(r.cards)*r.price+' 元'}`+(r.cards[me]?`，你付 ${r.cards[me]*r.price} 元`:''),undo);
 
 function totals(){
-  const t={};S.cfg.players.forEach(p=>{if(p.on)t[p.id]={id:p.id,net:0,owe:0,cards:0,wins:0}});
-  const g=id=>t[id]??={id,net:0,owe:0,cards:0,wins:0};
-  for(const r of live()){const w=g(r.win);w.wins++;
-    for(const [id,n] of Object.entries(r.cards)){const x=g(id),m=n*r.price;x.owe+=m;x.net-=m;x.cards+=n;w.net+=m}}
+  const t={};S.cfg.players.forEach(p=>{if(p.on)t[p.id]={id:p.id,net:0,owe:0,play:0,wins:0}});
+  const g=id=>t[id]??={id,net:0,owe:0,play:0,wins:0};
+  for(const r of live()){const w=g(r.win);w.wins++;w.play++;
+    for(const [id,n] of Object.entries(r.cards)){const x=g(id),m=n*r.price;x.owe+=m;x.net-=m;x.play++;w.net+=m}}
   return Object.values(t).sort(S.cfg.mode==='pot'?(a,b)=>a.owe-b.owe:(a,b)=>b.net-a.net);
 }
 function transfers(t){
@@ -244,19 +249,22 @@ wheel.addEventListener('scroll',()=>{const n=Math.min(MAX_CARDS,Math.max(1,Math.
 function label(){
   const e=D.at&&board()[D.at],s=$('save'),pr=D.edit?S.rounds[D.edit].price:S.cfg.price,same=e&&!e.win&&e.n===W&&!!e.dbl===X;
   $('dbl').setAttribute('aria-pressed',X);s.disabled=!D.at||same;
-  s.textContent=!D.at?'登記':same?`已登記 ${W} 張${X?'雙倍':''}`:`${e?'改成':'登記'} ${W} 張${X?'雙倍':''}，付 ${W*(X?2:1)*pr} 元`;
+  s.textContent=!D.at?'登記':same?`已登記 ${W} 張${X?'雙倍':''}`:`${D.edit||D.at===me?'':`幫${P(D.at)}`}${e?'改成':'登記'} ${W} 張${X?'雙倍':''}，付 ${W*(X?2:1)*pr} 元`;
 }
 const cnt=(n,d)=>d?`${n/2}×2`:n;
 
 function draw(){
+  if(!D.edit&&last!==hand()){if(last)D.at=null;last=hand();sure=''}
   if(D.at&&!seats().some(p=>p.id===D.at))D.at=null;
   if(!D.at&&seats().some(p=>p.id===me))D.at=me;
   const ps=seats(),rs=live(),pot=S.cfg.mode==='pot',b=board(),w=winner(b),price=D.edit?S.rounds[D.edit].price:S.cfg.price;
   const mine=D.at===me&&!D.edit,cur=D.at&&b[D.at],left=ps.filter(p=>!b[p.id]).map(p=>P(p.id)),end=!D.edit&&!!cur?.win;
-  $('sub').textContent=`一張牌 ${S.cfg.price} 元，已打 ${rs.length} 局`+({ok:'，已同步',err:'，連不上雲端，先存這支手機',wait:'，等網路同步'}[sync]||'，連線中');
+  const t=totals(),my=t.find(x=>x.id===me),money=n=>(n>0?'+':'')+n;
+  $('sub').textContent=[`第 ${rs.length+1} 局`,my&&rs.length?`你${pot?`付 ${my.owe}`:` ${money(my.net)}`} 元`:'',{ok:'已同步',err:'連不上雲端，先存手機',wait:'等網路同步'}[sync]||'連線中'].filter(Boolean).join('，');
   $('ask').textContent=ps.length<2?'至少要兩位玩家上桌':!D.at?'點名字來登記':cur?.win?(mine?'你是這局贏家':`${P(D.at)} 是贏家`):mine?(cur?'你登記好了':'你剩幾張？'):`${P(D.at)} 剩幾張？`;
   $('tip').textContent=D.edit?'點名字改張數或贏家，也能補登漏掉的人':cur?.win?'等玩的人都登記好，再按「登記這局」':w?(cur?`贏家是 ${P(w)}，等他登記這局`:`${P(w)} 贏了，有玩就登記張數`):cur?'等贏家按「我贏了」':mine?'這局沒玩就不用登記':D.at?'你正在幫他登記':'';
-  $('won').hidden=!D.at;$('won').setAttribute('aria-pressed',!!cur?.win);$('won').lastChild.textContent=cur?.win?'取消':mine?'我贏了':'他贏了';
+  $('won').hidden=!D.at;$('won').setAttribute('aria-pressed',!!cur?.win);$('won').lastChild.textContent=cur?.win?'取消':sure===D.at?'再按確定':mine?'我贏了':'他贏了';
+  $('table').className=ps.length>8?'many ten':ps.length>6?'many':'';$('table').style.setProperty('--n',ps.length>8?5:ps.length>6?4:3);
   $('table').innerHTML=ps.map((p,i)=>{const e=b[p.id],win=e?.win;
     return `<button class="pc ${win?'win':e?'':'wait'} ${p.id===D.at?'on':''}" data-p="${esc(p.id)}" style="--c:${INK[i%2]}">${win?'<svg class="hat" aria-hidden="true"><use href="#hat"/></svg>':''}${p.id===me?'<span class="me">我</span>':''}${e&&!win?'':icon(p.id)}<b>${esc(p.name)}</b>${win?'<small>贏家</small>':e?`<span class="num big">${e.dbl?e.n+'×2':e.n}</span><small>付 ${pts(e)*price} 元</small>`:'<small>還沒登記</small>'}</button>`}).join('');
   $('reel').hidden=$('go').hidden=end;$('end').hidden=!end;$('out').hidden=!cur||cur.win;
@@ -270,18 +278,17 @@ function draw(){
   $('fix').hidden=!D.edit;
   if(D.edit){$('fix').firstChild.textContent=`修改第 ${rs.findIndex(r=>r.id===D.edit)+1} 局`;$('done').disabled=!ready(b)}
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.cfg.mode));
-  const t=totals();
-  $('rank').innerHTML=t.map(x=>{const v=pot?x.owe:x.net;return `<div class="row">${icon(x.id)}<div class="who">${esc(P(x.id))}<small>贏 ${x.wins} 局，共剩 ${x.cards} 張</small></div><span class="num ${pot?'':v<0?'neg':''}">${!pot&&v>0?'+':''}${v}</span></div>`}).join('');
+  $('rank').innerHTML=t.map(x=>{const v=pot?x.owe:x.net;return `<div class="row ${x.id===me?'my':''}">${icon(x.id)}<div class="who">${esc(P(x.id))}<small>${x.play?`玩 ${x.play} 局，贏 ${x.wins} 局`:'還沒玩'}</small></div><span class="num ${pot?'':v<0?'neg':''}">${!pot&&v>0?'+':''}${v}</span></div>`}).join('');
   $('settle').innerHTML=!rs.length?'<p class="empty">記下第一局後，這裡會算好誰付誰多少。</p>':pot?
     `<div class="row pay">公基金總共<span class="num">${t.reduce((a,x)=>a+x.owe,0)}</span></div>`:
-    transfers(t).map(([a,b,m])=>`<div class="row pay">${esc(P(a))} 付給 ${esc(P(b))}<span class="num">${m}</span></div>`).join('')||'<p class="empty">剛好打平，都不用付。</p>';
+    transfers(t).sort((a,b)=>b.includes(me)-a.includes(me)).map(([a,b,m])=>`<div class="row pay ${a===me||b===me?'my':''}">${a===me?'你':esc(P(a))} 付給 ${b===me?'你':esc(P(b))}<span class="num">${m}</span></div>`).join('')||'<p class="empty">剛好打平，都不用付。</p>';
   $('copy').hidden=!rs.length;
   $('log').innerHTML=rs.map((r,i)=>`<div class="row"><div class="who">第 ${i+1} 局：${esc(P(r.win))} 贏<small>${Object.entries(r.cards).map(([id,n])=>esc(P(id))+' '+cnt(n,r.dbl?.[id])).join('、')} 張</small></div><button class="act" data-e="${esc(r.id)}">改</button><button class="act" data-d="${esc(r.id)}">刪</button></div>`).reverse().join('')||'<p class="empty">還沒有紀錄。</p>';
   store();
 }
 
 let timer;
-function toast(msg,undo){const t=$('toast');t.firstChild.textContent=msg;t.lastChild.hidden=!undo;t.hidden=false;
+function toast(msg,undo,name='復原'){const t=$('toast');t.firstChild.textContent=msg;t.lastChild.textContent=name;t.lastChild.hidden=!undo;t.hidden=false;
   t.lastChild.onclick=()=>{t.hidden=true;undo()};clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,6000)}
 
 /* 雲端同步：先存手機，有網路再同步 */
@@ -300,11 +307,15 @@ $('table').onclick=e=>{const id=e.target.closest('[data-p]')?.dataset.p;if(id){D
 const after=()=>{if(!D.edit&&D.at!==me&&!board()[D.at]?.win)D.at=null;draw()};
 $('fin').onclick=finish;
 $('out').onclick=()=>{put(D.at,null);after()};
-$('won').onclick=()=>{if(!D.at)return;put(D.at,board()[D.at]?.win?null:{n:0,dbl:false,win:true});after()};
+$('won').onclick=()=>{if(!D.at)return;const w=winner(board());
+  if(w&&w!==D.at&&sure!==D.at&&!D.edit){sure=D.at;draw();toast(`${P(w)} 已經按贏了，要改成 ${P(D.at)} 就再按一次`);return}
+  sure='';put(D.at,board()[D.at]?.win?null:{n:0,dbl:false,win:true});after()};
 wheel.onclick=e=>{const n=+e.target.dataset.n;if(n)spin(n,true)};
 wheel.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();spin(W+d)}};
 $('dbl').onclick=()=>{X=!X;label()};
-$('save').onclick=()=>{if(!D.at)return;put(D.at,{n:W,dbl:X,win:false});after()};
+$('save').onclick=()=>{if(!D.at)return;const id=D.at,e={n:W,dbl:X,win:false},r=live().at(-1),n=live().length;put(id,e);
+  const late=!D.edit&&r&&Date.now()-r.at<90000&&id!==r.win&&!(id in r.cards);after();
+  if(late)toast(`已登記在第 ${n+1} 局`,()=>{put(id,null);const o=S.rounds[r.id];saveRound({...o,cards:{...o.cards,[id]:pts(e)},dbl:{...o.dbl,...(e.dbl?{[id]:true}:{})}});toast(`已補進第 ${n} 局`)},`補進第 ${n} 局`)};
 $('done').onclick=()=>{const old=S.rounds[D.edit],r=pack(D.e,old);
   D=blank();saveRound(r);toast('已修改',()=>saveRound({...old}))};
 $('cancel').onclick=()=>{D=blank();draw()};
@@ -335,21 +346,28 @@ $('reset').onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textC
 
 const iam=id=>{me=id;try{localStorage.setItem('big2-me',id)}catch(e){}D.at=null;draw()};
 $('mine').onchange=e=>iam(e.target.value);
-$('who').onclick=e=>{const b=e.target.closest('button');if(b){$('ids').close();iam(b.dataset.i)}};
-const ask=()=>{$('who').innerHTML=onSeat().map(p=>`<button data-i="${esc(p.id)}">${icon(p.id)}${esc(p.name)}</button>`).join('')+'<button data-i="">只看不記</button>';if(!$('ids').open)$('ids').showModal()};
+$('who').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.new){$('newbie').hidden=false;$('nick').focus()}else if(b){$('ids').close();iam(b.dataset.i)}};
+let gotCfg;const cfgReady=new Promise(r=>{gotCfg=r;setTimeout(r,6000)}); // 先拿到雲端名單再加人，才不會蓋掉別人的設定
+$('newbie').onsubmit=async e=>{e.preventDefault();const name=$('nick').value.trim();if(!name||$('hi').disabled)return;$('hi').disabled=true;await cfgReady;$('hi').disabled=false;
+  const old=S.cfg.players.find(p=>p.name===name),id=old?.id||'p'+Date.now()+Math.random().toString(36).slice(2,5);
+  saveCfg({players:old?S.cfg.players.map(p=>p.id===id?{...p,on:true}:p):[...S.cfg.players,{id,name,on:true}]});$('ids').close();iam(id)};
+const ask=()=>{$('who').innerHTML=onSeat().map(p=>`<button data-i="${esc(p.id)}">${icon(p.id)}${esc(p.name)}</button>`).join('')+'<button data-new="1">我不在名單上</button><button data-i="">只看不記</button>';$('newbie').hidden=true;if(!$('ids').open)$('ids').showModal()};
 
 draw();
 if(me===null)ask();
+const fresher=async()=>{if(document.hidden||D.edit||document.querySelector('dialog[open]'))return;
+  try{const v=parseInt(await(await fetch('big2-version.txt?t='+Date.now(),{cache:'no-store'})).text());if(v>VERSION&&!location.search.includes('v='+v))location.replace('big2.html?v='+v)}catch(e){}};
+document.addEventListener('visibilitychange',fresher);setInterval(fresher,120000);fresher();
 
 /* 收到的雲端資料先檢查格式再用 */
 const int=v=>Math.max(0,Math.round(+v)||0);
 const okRound=r=>r&&/^r\w{1,40}$/.test(r.id)&&typeof r.win==='string'&&r.cards&&typeof r.cards==='object'?{id:r.id,at:int(r.at),u:int(r.u),price:int(r.price),win:r.win,del:!!r.del,cards:Object.fromEntries(Object.entries(r.cards).map(([k,v])=>[k,int(v)])),dbl:Object.fromEntries(Object.keys(r.dbl||{}).map(k=>[k,true]))}:null;
 const okEnt=e=>e&&typeof e.k==='string'?{k:e.k,n:Math.min(MAX_CARDS,int(e.n)),dbl:!!e.dbl,win:!!e.win,u:int(e.u)}:null;
 const okCfg=c=>c&&Array.isArray(c.players)?{u:int(c.u),start:int(c.start),price:int(c.price)||PRICE,mode:c.mode==='pot'?'pot':'win',players:c.players.slice(0,40).map(p=>({id:String(p.id),name:String(p.name).slice(0,12),on:!!p.on}))}:null;
-const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.append(e)});
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.async=false;e.onload=ok;e.onerror=no;document.head.append(e)});
 /* 免登入：拿到連結的人都能看、都能記 */
 async function cloud(){
-  await load('firebase-config.js');await load('vendor/firebase-app-compat.js');await load('vendor/firebase-firestore-compat.js');
+  await Promise.all(['firebase-config.js','vendor/firebase-app-compat.js','vendor/firebase-firestore-compat.js'].map(load));
   firebase.initializeApp(window.FB_CONFIG);const fs=firebase.firestore();
   try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
   const col=fs.collection(ROOM),ref=p=>col.doc(p==='meta/config'?'config':p.startsWith('e/')?'e_'+p.slice(2):p.slice(7)),all={includeMetadataChanges:true};
@@ -361,9 +379,11 @@ async function cloud(){
   const fail=()=>{sync='err';draw()};
   db.doc('meta/config').onSnapshot(s=>{
     const r=s.exists?okCfg(s.data()):null;
-    if(r&&r.u>S.cfg.u){S.cfg=JSON.parse(JSON.stringify(r));if($('ids').open)ask()}
+    const was=S.cfg;if(r&&r.u>S.cfg.u){S.cfg=r;if($('ids').open&&$('newbie').hidden)ask()}
+    const other=S.cfg===r?(was.u?was.players:[]):r?.players||[],miss=other.filter(p=>!S.cfg.players.some(x=>x.id===p.id));
+    if(miss.length)saveCfg({players:[...S.cfg.players,...miss]});
     else if(!s.metadata?.fromCache&&S.cfg.u>(r?.u||0))push('meta/config');
-    if(!s.metadata?.fromCache)sync='ok';draw()},fail);
+    if(!s.metadata?.fromCache){sync='ok';gotCfg()}draw()},fail);
   db.collection('rounds').onSnapshot(q=>{
     const seen={},sent={},fresh=[];
     q.docs.forEach(d=>{if(d.id.startsWith('e_')){const i=d.id.slice(2),e=okEnt(d.data());if(!e)return;sent[i]=e.u;if(!S.ent[i]||e.u>S.ent[i].u)S.ent[i]=e;return}
