@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>聖誕大老二記帳</title>
+<meta name="claude:search" content="大老二（Big Two）撲克牌記帳頁。每局點選贏家，再用滾輪選其他人剩幾張牌，可標記雙倍，自動算出每個人的輸贏金額和最後誰要付誰多少。可修改或刪除每局紀錄、調整一張牌多少錢、增減玩家。聖誕夜露營風格：雪地松林與帳篷插畫、左右滑動的聖誕球數字滾輪，贏家的牌會戴上聖誕帽。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="聖誕大老二記帳"><meta property="og:description" content="點開就能一起看輸贏，每支手機同步"><meta property="og:image" content="https://roylin9999.github.io/camp-plan/big2-cover.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#0e3b2e;--deep:#082a20;--card:#fffdf8;--ink:#14261f;--soft:#5d6b64;--line:#e6e4d9;--red:#c3202f;--hi:#ffe3a0;--tint:#f1efe4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:500 16px/1.5 "Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer;min-height:44px;border-radius:22px;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+h1,h2,p{margin:0}
+h1,h2,#ask,.pc b{font-family:"LXGW WenKai TC","Noto Sans TC","PingFang TC",sans-serif;font-weight:700}
+h2{font-size:23px;line-height:1.3}
+.num{font-family:Fraunces,Georgia,serif;font-weight:900;font-variant-numeric:lining-nums tabular-nums}
+.wrap{max-width:1080px;margin:auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:relative;height:clamp(206px,32vw,320px);overflow:hidden}
+header>svg{position:absolute;inset:0;width:100%;height:100%}
+.hd{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:46px}
+h1{font-size:clamp(38px,6vw,56px);line-height:1.05}
+.hd p{font-size:14px;margin-top:4px;color:#e2f1ea}
+.fall{animation:fall 16s linear infinite}.fall.b{animation-duration:27s}
+@keyframes fall{to{transform:translateY(360px)}}
+.tw{animation:tw 2.4s ease-in-out infinite alternate}.tw.b{animation-delay:-1.2s}
+@keyframes tw{from{opacity:.35}}
+.btns{display:flex;gap:8px;flex:none}.ghost{background:var(--deep);color:#fff;padding:0 15px;font-weight:700;flex:none}
+main{display:grid;gap:24px;padding-bottom:96px}
+#ask{font-size:25px;line-height:1.3;min-height:33px}
+#tip{font-size:14px;color:#cfe5db;min-height:21px}
+#table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:24px 0 16px}
+.pc{position:relative;background:var(--card);color:var(--ink);aspect-ratio:1/1.12;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5.5px var(--c),0 5px 0 var(--deep);transition:transform .15s}
+.pc b{font-size:20px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.pc .ic{width:46px;height:46px}
+.pc .big{font-size:40px;line-height:1.1;color:var(--c)}
+.pc small{font-size:13px;color:var(--soft);font-weight:700}
+.pc.on{transform:translateY(-6px);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5.5px var(--c),0 0 0 4px var(--hi),0 11px 0 var(--deep)}
+.pc.win{background:var(--red);color:#fff;box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 5.5px #ffffffb0,0 5px 0 var(--deep)}.pc.win small{color:#fff}
+.hat{position:absolute;width:62px;height:50px;left:-13px;top:-25px;transform:rotate(-16deg)}
+#reel{position:relative;margin:0 -16px}
+#reel::before{content:"";position:absolute;inset:9px 0 auto;height:2px;background:#062019}
+#reel::after{content:"";position:absolute;left:50%;top:100%;margin:-6px 0 0 -7px;border:7px solid transparent;border-top:0;border-bottom:9px solid var(--hi)}
+#wheel{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:18px calc(50% - 33px) 16px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#0000,#000 18%,#000 82%,#0000);mask-image:linear-gradient(90deg,#0000,#000 18%,#000 82%,#0000)}
+#wheel::-webkit-scrollbar{display:none}
+#wheel button{position:relative;flex:0 0 66px;height:66px;padding:0;border-radius:50%;scroll-snap-align:center;font-size:27px;color:#fff;background:radial-gradient(circle at 32% 26%,#ff8f8f 0 7%,#d22b39 24%,#98101f 100%);transform:scale(.72);opacity:.75;transition:transform .15s,opacity .15s}
+#wheel button:nth-child(3n+2){color:var(--ink);background:radial-gradient(circle at 32% 26%,#fff 0 9%,#f3ead6 30%,#cdbf9d 100%)}
+#wheel button:nth-child(3n){background:radial-gradient(circle at 32% 26%,#b9f0d3 0 7%,#2b9168 26%,#0f5a3e 100%)}
+#wheel button::before{content:"";position:absolute;left:50%;top:-6px;width:14px;height:9px;margin-left:-7px;border-radius:3px 3px 1px 1px;background:#e9c877}
+#wheel button.sel{transform:none;opacity:1}
+#reel.off{opacity:.4;pointer-events:none}
+#dbl{background:var(--deep);color:#fff;font-weight:900;padding:0 18px;min-height:56px;border-radius:28px;flex:none}
+#dbl[aria-pressed=true]{background:var(--hi);color:var(--ink)}#dbl:disabled{opacity:.5}
+.go{display:flex;gap:8px;margin-top:16px}
+#save{flex:1;min-height:56px;border-radius:28px;font-size:18px;font-weight:900;background:var(--red);color:#fff;box-shadow:inset 0 0 0 2px #fff}
+#save:disabled{background:var(--deep);color:#a9c6ba;box-shadow:none}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;padding-top:12px}header{height:400px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pine" viewBox="0 0 100 150"><path d="M44 124h12v26H44z" fill="#4a2c1c"/><g fill="currentColor"><path d="M50 62C60 90 78 108 97 122Q50 142 3 122C22 108 40 90 50 62Z"/><path d="M50 32C59 58 73 74 88 86Q50 102 12 86C27 74 41 58 50 32Z"/><path d="M50 3C57 26 66 40 78 50Q50 63 22 50C34 40 43 26 50 3Z"/></g><g fill="#00140c" opacity=".28"><path d="M50 62C60 90 78 108 97 122Q74 132 50 132Z"/><path d="M50 32C59 58 73 74 88 86Q70 94 50 94Z"/><path d="M50 3C57 26 66 40 78 50Q64 57 50 57Z"/></g><g fill="#fff"><path d="M50 3C55 19 61 30 68 38Q60 34 56 41Q50 32 44 41Q40 34 32 38C39 30 45 19 50 3Z"/><path d="M22 77Q17 82 12 86Q24 91 34 93Q30 84 22 77ZM78 77Q83 82 88 86Q76 91 66 93Q70 84 78 77Z"/><path d="M16 112Q10 117 3 122Q17 128 30 130Q26 119 16 112ZM84 112Q90 117 97 122Q83 128 70 130Q74 119 84 112Z"/></g></symbol>
+<symbol id="i0" viewBox="0 0 48 48"><path d="M21 38h6v7h-6z" fill="#6b3f26"/><path d="M24 6 36 21H30L41 38H7L18 21H12Z" fill="#1c7a57"/><path d="M24 6 36 21H30L41 38H24Z" fill="#115a3f"/><path d="m24 1 1.8 3.8 4.2.5-3.100 2.900.8 4.100L24 10.300 20.300 12.300l.8-4.100L18 5.300l4.200-.5Z" fill="#eab93f"/><g fill="#e2333f"><circle cx="20" cy="22" r="2.200"/><circle cx="29" cy="28" r="2.200"/><circle cx="16" cy="33" r="2.200"/></g><circle cx="24" cy="34" r="2.200" fill="#ffe3a0"/></symbol>
+<symbol id="i1" viewBox="0 0 48 48"><path d="M24 3a4 4 0 0 1 4 4v3h-3V7a1 1 0 0 0-2 0v3h-3V7a4 4 0 0 1 4-4Z" fill="#b98a2c"/><path d="M19 9h10v6H19z" fill="#eab93f"/><circle cx="24" cy="29" r="16" fill="#cf2635"/><path d="M24 13a16 16 0 0 1 0 32c9-5 10-26 0-32Z" fill="#98101f"/><path d="M8.500 25 15 30l6-5 6 5 6-5 6.500 4.500-.300 4L33 29l-6 5-6-5-6 5-6.700-4.700Z" fill="#fff"/><ellipse cx="17" cy="20" rx="3" ry="2" fill="#ffb3b3" transform="rotate(-35 17 20)"/></symbol>
+<symbol id="i2" viewBox="0 0 48 48"><path d="M17 43V17a8.500 8.500 0 0 1 17 0v3" fill="none" stroke="#b9141f" stroke-width="9.500" stroke-linecap="round"/><path d="M17 43V17a8.500 8.500 0 0 1 17 0v3" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M17 43V17a8.500 8.500 0 0 1 17 0v3" fill="none" stroke="#d8303d" stroke-width="7" stroke-dasharray="5 5"/><path d="M17 34c-5-6-12-4-11 0s7 3 11 0c4 3 10 4 11 0s-6-6-11 0Z" fill="#1c7a57"/><circle cx="17" cy="34" r="3" fill="#115a3f"/></symbol>
+<symbol id="i3" viewBox="0 0 48 48"><path d="M24 3a10 10 0 0 1 8.500 15.200L40 20a4 4 0 0 1-1 8l-6-.500 5 12a4.500 4.500 0 0 1-8.300 3.500L24 34l-5.700 9A4.500 4.500 0 0 1 10 39.500l5-12L9 28a4 4 0 0 1-1-8l7.500-1.800A10 10 0 0 1 24 3Z" fill="#b96a34"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M19.500 15.500q4.500 4 9 0M8 24l4 0M36 24h4M13 39l5 2M35 39l-5 2"/></g><circle cx="20" cy="11" r="1.700" fill="#fff"/><circle cx="28" cy="11" r="1.700" fill="#fff"/><circle cx="24" cy="24" r="2" fill="#d8303d"/><circle cx="24" cy="30" r="2" fill="#1c7a57"/></symbol>
+<symbol id="i4" viewBox="0 0 48 48"><circle cx="24" cy="41" r="4.500" fill="#a8751d"/><path d="M24 9c9 0 12 7 12 15 0 7 2 10 6 14H6c4-4 6-7 6-14 0-8 3-15 12-15Z" fill="#f0bf48"/><path d="M24 9c9 0 12 7 12 15 0 7 2 10 6 14H28c4-9 3-24-4-29Z" fill="#cf9728"/><path d="M24 11C17 2 7 4 9 10s10 5 15 1c5 4 13 5 15-1S31 2 24 11Z" fill="#d8303d"/><circle cx="24" cy="11" r="3.500" fill="#98101f"/></symbol>
+<symbol id="i5" viewBox="0 0 48 48"><path d="M16 12h18v16c0 4-2 6-5 8l-9 7c-5 4-12 2-13-3-1-4 2-6 5-8 3-2 4-3 4-6Z" fill="#d8303d"/><path d="M27 12h7v16c0 4-2 6-5 8l-9 7c-2 1.500-4 2-6 2 8-5 13-9 13-17Z" fill="#98101f"/><path d="M7 40c-1-4 2-6 5-8l5 8-4 4.500C10 44.500 7.500 43 7 40Z" fill="#fff"/><rect x="13" y="4" width="24" height="11" rx="5" fill="#fff" stroke="#e0d9c8"/></symbol>
+<symbol id="hat" viewBox="0 0 62 50"><path d="M9 39C10 18 24 5 38 7c10 1 16 9 17 19-6-6-9-6-11-5 4 5 6 11 6 18Z" fill="#e23542"/><path d="M38 7c10 1 16 9 17 19-6-6-9-6-11-5 4 5 6 11 6 18H38C40 26 36 14 38 7Z" fill="#a51423"/><rect x="4" y="35" width="50" height="13" rx="6.500" fill="#fff" stroke="#d9d3c4"/><circle cx="55" cy="28" r="6.500" fill="#fff" stroke="#d9d3c4"/></symbol>
+</defs></svg>
+<header><svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0a3a3c"/><stop offset="1" stop-color="#3f8f7c"/></linearGradient><linearGradient id="tent" x2="0" y2="1"><stop stop-color="#ffe9b4"/><stop offset="1" stop-color="#f7a94c"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffdf94" stop-opacity=".75"/><stop offset="1" stop-color="#ffdf94" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#sky)" d="M0 0h800v360H0z"/><circle cx="492" cy="194" r="62" fill="#fff" opacity=".08"/><circle cx="492" cy="194" r="36" fill="#fff6dc"/><circle cx="481" cy="186" r="6" fill="#eadfba"/><circle cx="504" cy="205" r="8" fill="#eadfba"/>
+<path d="M0 250Q110 160 220 222T440 200T640 216T800 180V360H0Z" fill="#5fa594"/><path d="M0 262Q150 215 300 246T580 232T800 236V360H0Z" fill="#2f7a68"/>
+<use href="#pine" x="20" y="176" width="58" height="87" color="#246a58"/><use href="#pine" x="88" y="190" width="48" height="72" color="#246a58"/><use href="#pine" x="262" y="184" width="52" height="78" color="#246a58"/><use href="#pine" x="318" y="194" width="44" height="66" color="#246a58"/><use href="#pine" x="470" y="184" width="52" height="78" color="#246a58"/><use href="#pine" x="640" y="180" width="56" height="84" color="#246a58"/><use href="#pine" x="706" y="190" width="50" height="75" color="#246a58"/>
+<path d="M0 296Q200 248 400 280T800 270V360H0Z" fill="#dff0ea"/>
+<use href="#pine" x="120" y="178" width="84" height="126" color="#15694c"/><use href="#pine" x="196" y="206" width="62" height="93" color="#15694c"/><use href="#pine" x="600" y="176" width="84" height="126" color="#15694c"/><use href="#pine" x="682" y="160" width="98" height="147" color="#15694c"/><use href="#pine" x="36" y="190" width="78" height="117" color="#15694c"/>
+<ellipse cx="410" cy="292" rx="180" ry="70" fill="url(#glow)"/>
+<path d="M400 196 494 304H306Z" fill="url(#tent)"/><path d="M400 196 494 304H436Z" fill="#d9792f"/><path d="M400 212Q392 262 372 304H424Q410 262 400 212Z" fill="#7c2f1a"/><path d="M400 212Q396 262 384 304H372Q392 262 400 212Z" fill="#fff1cf"/><path d="M400 188 498 306" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M400 188 302 306" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(538 268)"><ellipse cx="0" cy="30" rx="54" ry="20" fill="url(#glow)"/><path d="M0-14C16 4 18 14 12 26H-12C-20 14-8 6 0-14Z" fill="#f2673a"/><path d="M1 4C9 14 9 20 6 27H-6C-10 20-3 14 1 4Z" fill="#ffe08a"/><path d="M-20 30 20 22M-20 22 20 30" stroke="#5a321e" stroke-width="6" stroke-linecap="round"/></g>
+<g class="fall"><g id="fl" fill="#fff"><circle cx="31" cy="17" r="1.2"/><circle cx="168" cy="106" r="2.0"/><circle cx="305" cy="195" r="2.8"/><circle cx="442" cy="284" r="1.2"/><circle cx="579" cy="13" r="2.0"/><circle cx="716" cy="102" r="2.8"/><circle cx="53" cy="191" r="1.2"/><circle cx="190" cy="280" r="2.0"/><circle cx="327" cy="9" r="2.8"/><circle cx="464" cy="98" r="1.2"/><circle cx="601" cy="187" r="2.0"/><circle cx="738" cy="276" r="2.8"/><circle cx="75" cy="5" r="1.2"/><circle cx="212" cy="94" r="2.0"/><circle cx="349" cy="183" r="2.8"/><circle cx="486" cy="272" r="1.2"/><circle cx="623" cy="1" r="2.0"/><circle cx="760" cy="90" r="2.8"/><circle cx="97" cy="179" r="1.2"/><circle cx="234" cy="268" r="2.0"/><circle cx="371" cy="357" r="2.8"/><circle cx="508" cy="86" r="1.2"/><circle cx="645" cy="175" r="2.0"/><circle cx="782" cy="264" r="2.8"/><circle cx="119" cy="353" r="1.2"/><circle cx="256" cy="82" r="2.0"/><circle cx="393" cy="171" r="2.8"/><circle cx="530" cy="260" r="1.2"/><circle cx="667" cy="349" r="2.0"/><circle cx="4" cy="78" r="2.8"/><circle cx="141" cy="167" r="1.2"/><circle cx="278" cy="256" r="2.0"/><circle cx="415" cy="345" r="2.8"/><circle cx="552" cy="74" r="1.2"/></g><use href="#fl" y="-360"/></g><g class="fall b" opacity=".6"><use href="#fl" x="-23"/><use href="#fl" x="-23" y="-360"/></g>
+<path d="M0 322Q180 286 390 314T800 300V360H0Z" fill="#fff"/><path d="M0 346Q210 318 420 338T800 330V361H0Z" fill="#0e3b2e"/>
+<path d="M0 10Q100 54 200 10Q300 54 400 10Q500 54 600 10Q700 54 800 10" fill="none" stroke="#062019" stroke-width="2.500"/><g class="tw "><circle cx="0" cy="19" r="13" fill="#ff5a5f" opacity=".22"/><ellipse cx="0" cy="18" rx="4.5" ry="6.5" fill="#ff5a5f"/></g><g class="tw b"><circle cx="50" cy="35" r="13" fill="#ffe3a0" opacity=".22"/><ellipse cx="50" cy="34" rx="4.5" ry="6.5" fill="#ffe3a0"/></g><g class="tw "><circle cx="100" cy="41" r="13" fill="#7be0b0" opacity=".22"/><ellipse cx="100" cy="40" rx="4.5" ry="6.5" fill="#7be0b0"/></g><g class="tw b"><circle cx="150" cy="35" r="13" fill="#fff" opacity=".22"/><ellipse cx="150" cy="34" rx="4.5" ry="6.5" fill="#fff"/></g><g class="tw "><circle cx="200" cy="19" r="13" fill="#ff5a5f" opacity=".22"/><ellipse cx="200" cy="18" rx="4.5" ry="6.5" fill="#ff5a5f"/></g><g class="tw b"><circle cx="250" cy="35" r="13" fill="#ffe3a0" opacity=".22"/><ellipse cx="250" cy="34" rx="4.5" ry="6.5" fill="#ffe3a0"/></g><g class="tw "><circle cx="300" cy="41" r="13" fill="#7be0b0" opacity=".22"/><ellipse cx="300" cy="40" rx="4.5" ry="6.5" fill="#7be0b0"/></g><g class="tw b"><circle cx="350" cy="35" r="13" fill="#fff" opacity=".22"/><ellipse cx="350" cy="34" rx="4.5" ry="6.5" fill="#fff"/></g><g class="tw "><circle cx="400" cy="19" r="13" fill="#ff5a5f" opacity=".22"/><ellipse cx="400" cy="18" rx="4.5" ry="6.5" fill="#ff5a5f"/></g><g class="tw b"><circle cx="450" cy="35" r="13" fill="#ffe3a0" opacity=".22"/><ellipse cx="450" cy="34" rx="4.5" ry="6.5" fill="#ffe3a0"/></g><g class="tw "><circle cx="500" cy="41" r="13" fill="#7be0b0" opacity=".22"/><ellipse cx="500" cy="40" rx="4.5" ry="6.5" fill="#7be0b0"/></g><g class="tw b"><circle cx="550" cy="35" r="13" fill="#fff" opacity=".22"/><ellipse cx="550" cy="34" rx="4.5" ry="6.5" fill="#fff"/></g><g class="tw "><circle cx="600" cy="19" r="13" fill="#ff5a5f" opacity=".22"/><ellipse cx="600" cy="18" rx="4.5" ry="6.5" fill="#ff5a5f"/></g><g class="tw b"><circle cx="650" cy="35" r="13" fill="#ffe3a0" opacity=".22"/><ellipse cx="650" cy="34" rx="4.5" ry="6.5" fill="#ffe3a0"/></g><g class="tw "><circle cx="700" cy="41" r="13" fill="#7be0b0" opacity=".22"/><ellipse cx="700" cy="40" rx="4.5" ry="6.5" fill="#7be0b0"/></g><g class="tw b"><circle cx="750" cy="35" r="13" fill="#fff" opacity=".22"/><ellipse cx="750" cy="34" rx="4.5" ry="6.5" fill="#fff"/></g><g class="tw "><circle cx="800" cy="19" r="13" fill="#ff5a5f" opacity=".22"/><ellipse cx="800" cy="18" rx="4.5" ry="6.5" fill="#ff5a5f"/></g></svg>
+<div class="wrap hd"><div><h1>聖誕大老二</h1><p id="sub"></p></div><div class="btns"><button class="ghost" id="inv">邀請</button><button class="ghost" id="open">設定</button></div></div></header>
+<div class="wrap">
+<main>
+<section aria-label="記一局">
+  <p id="ask" aria-live="polite"></p><p id="tip"></p>
+  <div id="table"></div>
+  <div id="reel"><div id="wheel" tabindex="0" role="spinbutton" aria-label="剩餘張數" aria-valuemin="1"></div></div>
+  <div class="go"><button class="ghost" id="cancel" hidden>取消</button><button id="dbl" aria-pressed="false">雙倍</button><button id="save" disabled>記下這局</button></div>
+</section>
+
+<style>
+.panel{position:relative;overflow:hidden;background:var(--card);color:var(--ink);border-radius:16px;padding:26px 16px 14px}
+.panel::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:repeating-linear-gradient(120deg,var(--red) 0 14px,#fff 14px 28px)}
+.panel+.panel{margin-top:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.seg{display:flex;background:var(--tint);border-radius:25px;padding:3px}
+.seg button{background:none;padding:0 14px;font-size:14px;font-weight:700;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--bg);color:#fff}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row .ic{width:34px;height:34px;flex:none}
+.row .who{flex:1;font-weight:700}.row small{display:block;font-size:13px;color:var(--soft);font-weight:500}
+.row .num{font-size:26px;color:#12644a}.row .num.neg{color:var(--red)}
+.pay{font-size:17px;font-weight:700}.pay .num{margin-left:auto}
+.wide{width:100%;background:var(--bg);color:#fff;font-weight:700;margin-top:10px}
+.empty{color:var(--soft);padding:10px 0}
+.act{background:var(--tint);color:var(--ink);font-size:14px;font-weight:700;padding:0 14px;flex:none}
+</style>
+<div>
+<section class="panel">
+  <div class="top"><h2>目前輸贏</h2><div class="seg" role="group" aria-label="輸的錢給誰"><button data-mode="win">給贏家</button><button data-mode="pot">進公基金</button></div></div>
+  <div id="rank"></div>
+</section>
+<section class="panel"><h2>結算</h2><div id="settle"></div><button class="wide" id="copy">複製結果貼到 LINE</button></section>
+<section class="panel"><h2>每局紀錄</h2><div id="log"></div></section>
+</div>
+</main>
+</div>
+
+<style>
+dialog{border:0;border-radius:16px;padding:18px;width:min(440px,calc(100vw - 24px));max-height:88vh;overflow:auto;color:var(--ink);background:#fff}
+dialog::backdrop{background:#04170fc0}
+dialog h2{margin:18px 0 6px}dialog .top h2{margin:0}
+.f{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.f input[type=text],.f input[type=number],.f select{flex:1;height:44px;border:1.5px solid #cfc3c0;border-radius:10px;padding:0 12px;background:#fff;font-size:16px}
+.f label{display:flex;align-items:center;gap:6px;min-height:44px;flex:none}
+.f input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.f>span{width:112px;flex:none}
+.qr{max-width:270px;margin:10px auto}.qr svg{display:block;width:100%;height:auto}
+.danger{width:100%;background:#fff;border:1.5px solid var(--red);color:var(--red);font-weight:700;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;min-height:52px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 0 0 2px #fff}
+#toast button{background:none;color:var(--hi);font-weight:900;padding:0 10px}
+</style>
+<dialog id="set">
+  <div class="top"><h2>設定</h2><button class="act" id="close">完成</button></div>
+  <h2>玩家</h2><div id="people"></div><button class="act" id="add">＋ 加一位玩家</button>
+  <h2>規則</h2>
+  <div class="f"><span>一張牌幾元</span><input type="number" id="price" min="1" step="1" inputmode="numeric" aria-label="一張牌幾元"></div>
+  <button class="danger" id="reset">結束這場，重新開始</button>
+</dialog>
+<dialog id="join"><div class="top"><h2>一起看輸贏</h2><button class="act" id="jx">完成</button></div><p>用相機掃這個，不用登入。每支手機都會同步，也都能記。</p><div class="qr"><svg viewBox="0 0 185 185" class="segno"><g transform="scale(5)"><path fill="#fffdf8" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#0e3b2e" d="M2 2.5h7m1 0h1m1 0h1m5 0h1m2 0h2m2 0h1m2 0h7m-33 1h1m5 0h1m1 0h4m2 0h1m1 0h2m5 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h4m2 0h2m2 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m6 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h1m3 0h3m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m3 0h2m3 0h2m1 0h1m2 0h1m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m6 0h3m1 0h1m4 0h1m-25 1h1m1 0h2m1 0h3m2 0h3m1 0h5m2 0h3m2 0h1m2 0h1m1 0h2m-32 1h2m2 0h1m2 0h4m1 0h1m3 0h7m2 0h2m1 0h2m1 0h1m-30 1h1m1 0h3m4 0h2m2 0h1m1 0h1m3 0h2m1 0h1m1 0h3m2 0h1m-32 1h1m1 0h1m1 0h1m3 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m-28 1h1m1 0h2m2 0h2m2 0h1m1 0h1m3 0h1m1 0h4m1 0h3m-28 1h1m1 0h2m3 0h2m1 0h1m1 0h1m5 0h2m8 0h2m-32 1h1m1 0h2m2 0h2m11 0h2m1 0h1m3 0h1m2 0h1m-29 1h2m4 0h1m3 0h1m3 0h1m2 0h1m2 0h6m1 0h3m-28 1h1m1 0h2m4 0h1m6 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m-30 1h2m6 0h1m2 0h4m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m2 0h1m-32 1h2m1 0h4m4 0h1m2 0h2m1 0h1m2 0h2m4 0h2m1 0h2m-32 1h4m4 0h1m1 0h2m2 0h1m2 0h3m2 0h2m4 0h1m2 0h2m-33 1h1m1 0h1m2 0h2m1 0h2m3 0h1m1 0h2m4 0h1m1 0h2m4 0h2m1 0h1m-33 1h1m2 0h1m1 0h1m3 0h3m1 0h4m3 0h1m2 0h2m1 0h1m3 0h1m1 0h1m-30 1h1m1 0h5m5 0h1m1 0h4m2 0h2m1 0h2m1 0h1m1 0h2m-32 1h3m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h4m1 0h2m1 0h1m-32 1h1m1 0h1m3 0h1m1 0h2m1 0h2m4 0h1m1 0h1m4 0h5m-21 1h2m1 0h1m1 0h4m2 0h4m1 0h1m3 0h2m-30 1h7m1 0h3m1 0h2m2 0h5m2 0h2m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h2m1 0h1m2 0h3m2 0h1m1 0h2m3 0h4m-32 1h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h6m2 0h6m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h4m2 0h1m1 0h2m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h5m2 0h1m1 0h1m2 0h2m2 0h1m-31 1h1m5 0h1m4 0h4m2 0h1m2 0h1m1 0h3m2 0h2m3 0h1m-33 1h7m1 0h5m1 0h1m1 0h2m1 0h5m4 0h1m1 0h1"/></g></svg></div><button class="wide" id="link">複製連結貼到 LINE</button></dialog>
+<div id="toast" role="status" hidden><span></span><button>復原</button></div>
+
+<script>
+{
+/* ===== 可修改的設定（開場預設值，之後可在頁面「設定」裡改） ===== */
+const PLAYERS = ['怡婷','子毅','庭維','Luna','忠嶢','Ella'];
+const PRICE = 1;        // 一張牌幾元
+const MAX_CARDS = 52;   // 滾輪最多到幾張
+const START_AT = 5;     // 滾輪一開始停在幾張
+const MODE = 'win';     // 'win' = 輸的錢給贏家，'pot' = 進公基金
+const SHARE_URL = 'https://roylin9999.github.io/camp-plan/big2.html';
+const ROOM = 'campplan_big2'; // 雲端資料的名稱，想另開一份就改掉（要以 campplan_ 開頭）
+/* ============================================================== */
+
+const $=i=>document.getElementById(i), KEY='big2-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const INK=['#17694b','#c3202f'];
+const icon=id=>`<svg class="ic" aria-hidden="true"><use href="#i${Math.max(0,S.cfg.players.findIndex(p=>p.id===id))%6}"/></svg>`;
+let S={cfg:{u:0,start:0,price:PRICE,mode:MODE,players:PLAYERS.map((name,i)=>({id:'p'+(i+1),name,on:true}))},rounds:{}};
+const blank=()=>({win:null,cards:{},dbl:{},at:null,edit:null});
+let W=START_AT,shown;
+let D=blank(), sync='local';
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.cfg){S={cfg:o.cfg,rounds:o.rounds||{}};D={...blank(),...o.D}}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg:S.cfg,rounds:S.rounds,D}))}catch(e){}};
+
+const P=id=>S.cfg.players.find(p=>p.id===id)?.name||'？';
+const live=()=>Object.values(S.rounds).filter(r=>!r.del&&r.at>=S.cfg.start).sort((a,b)=>a.at-b.at);
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const seats=()=>D.edit?S.cfg.players.filter(p=>p.id===S.rounds[D.edit].win||p.id in S.rounds[D.edit].cards):S.cfg.players.filter(p=>p.on);
+const next=()=>D.win?seats().find(p=>p.id!==D.win&&!D.cards[p.id])?.id||null:null;
+
+function totals(){
+  const t={};S.cfg.players.forEach(p=>{if(p.on)t[p.id]={id:p.id,net:0,owe:0,cards:0,wins:0}});
+  const g=id=>t[id]??={id,net:0,owe:0,cards:0,wins:0};
+  for(const r of live()){const w=g(r.win);w.wins++;
+    for(const [id,n] of Object.entries(r.cards)){const x=g(id),m=n*r.price;x.owe+=m;x.net-=m;x.cards+=n;w.net+=m}}
+  return Object.values(t).sort(S.cfg.mode==='pot'?(a,b)=>a.owe-b.owe:(a,b)=>b.net-a.net);
+}
+function transfers(t){
+  const up=t.filter(x=>x.net>0).map(x=>({id:x.id,m:x.net})),dn=t.filter(x=>x.net<0).map(x=>({id:x.id,m:-x.net})),out=[];
+  up.sort((a,b)=>b.m-a.m);dn.sort((a,b)=>b.m-a.m);
+  while(up.length&&dn.length){const m=Math.min(up[0].m,dn[0].m);out.push([dn[0].id,up[0].id,m]);
+    up[0].m-=m;dn[0].m-=m;if(!up[0].m)up.shift();if(!dn[0].m)dn.shift()}
+  return out;
+}
+
+let full_=false;
+const wheel=$('wheel');wheel.setAttribute('aria-valuemax',MAX_CARDS);
+wheel.innerHTML=Array.from({length:MAX_CARDS},(_,i)=>`<button class="num" tabindex="-1" data-n="${i+1}">${i+1}</button>`).join('');
+const mark=()=>{wheel.querySelector('.sel')?.classList.remove('sel');wheel.children[W-1].classList.add('sel');wheel.setAttribute('aria-valuenow',W)};
+function spin(n,smooth){n=Math.min(MAX_CARDS,Math.max(1,n));if(!smooth)W=n;wheel.scrollTo({left:(n-1)*66,behavior:smooth?'smooth':'instant'});mark();label()}
+wheel.addEventListener('scroll',()=>{const n=Math.min(MAX_CARDS,Math.max(1,Math.round(wheel.scrollLeft/66)+1));if(n!==W){W=n;mark();label()}},{passive:true});
+function label(){
+  const b=$('save'),x=D.at&&D.dbl[D.at],pr=D.edit?S.rounds[D.edit].price:S.cfg.price;$('dbl').setAttribute('aria-pressed',!!x);
+  b.textContent=D.at?`${P(D.at)} ${W} 張${x?`雙倍，算 ${W*2} 張`:''}，確定`:full_?`${D.edit?'儲存修改':'記下這局'}，${S.cfg.mode==='pot'?'公基金收':P(D.win)+' 收'} ${sum(D.cards)*pr} 元`:'記下這局';
+}
+const cnt=(n,d)=>d?`${n/2}×2`:n;
+
+function draw(){
+  const ps=seats(),rs=live(),pot=S.cfg.mode==='pot',full=D.win&&ps.length>1&&!next();
+  if(D.win&&!full&&!D.at)D.at=next();
+  const price=D.edit?S.rounds[D.edit].price:S.cfg.price;
+  $('sub').textContent=`一張牌 ${S.cfg.price} 元，已打 ${rs.length} 局`+({ok:'，已同步',err:'，連不上雲端，先存這支手機',wait:'，等網路同步'}[sync]||'，連線中');
+  $('ask').textContent=ps.length<2?'至少要兩位玩家上桌':!D.win?(D.edit?'修改這局：誰贏？':'這局誰贏？'):D.at?`${P(D.at)} 剩幾張？`:'確認沒錯就記下來';
+  $('tip').textContent=!D.win?'點贏家的牌':D.at?'點錯贏家，就再點他一次':'要改張數，就點那個人的牌';
+  $('table').innerHTML=ps.map((p,i)=>{const w=p.id===D.win,n=D.cards[p.id];
+    return `<button class="pc ${w?'win':''} ${p.id===D.at?'on':''}" data-p="${esc(p.id)}" style="--c:${INK[i%2]}">${w?'<svg class="hat" aria-hidden="true"><use href="#hat"/></svg>':''}${n&&!w?'':icon(p.id)}<b>${esc(p.name)}</b>${w?'<small>贏家</small>':n?`<span class="num big">${cnt(n,D.dbl[p.id])}</span><small>付 ${n*price} 元</small>`:''}</button>`}).join('');
+  $('reel').classList.toggle('off',!D.at);$('dbl').disabled=!D.at;
+  if(D.at!==shown){shown=D.at;if(D.at)spin((D.cards[D.at]||0)/(D.dbl[D.at]?2:1)||START_AT)}
+  full_=full;$('save').disabled=!full&&!D.at;label();
+  $('cancel').hidden=!D.edit;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.cfg.mode));
+  const t=totals();
+  $('rank').innerHTML=t.map(x=>{const v=pot?x.owe:x.net;return `<div class="row">${icon(x.id)}<div class="who">${esc(P(x.id))}<small>贏 ${x.wins} 局，共剩 ${x.cards} 張</small></div><span class="num ${pot?'':v<0?'neg':''}">${!pot&&v>0?'+':''}${v}</span></div>`}).join('');
+  $('settle').innerHTML=!rs.length?'<p class="empty">記下第一局後，這裡會算好誰付誰多少。</p>':pot?
+    `<div class="row pay">公基金總共<span class="num">${t.reduce((a,x)=>a+x.owe,0)}</span></div>`:
+    transfers(t).map(([a,b,m])=>`<div class="row pay">${esc(P(a))} 付給 ${esc(P(b))}<span class="num">${m}</span></div>`).join('')||'<p class="empty">剛好打平，都不用付。</p>';
+  $('copy').hidden=!rs.length;
+  $('log').innerHTML=rs.map((r,i)=>`<div class="row"><div class="who">第 ${i+1} 局：${esc(P(r.win))} 贏<small>${Object.entries(r.cards).map(([id,n])=>esc(P(id))+' '+cnt(n,r.dbl?.[id])).join('、')} 張</small></div><button class="act" data-e="${esc(r.id)}">改</button><button class="act" data-d="${esc(r.id)}">刪</button></div>`).reverse().join('')||'<p class="empty">還沒有紀錄。</p>';
+  store();
+}
+
+let timer;
+function toast(msg,undo){const t=$('toast');t.firstChild.textContent=msg;t.lastChild.hidden=!undo;t.hidden=false;
+  t.lastChild.onclick=()=>{t.hidden=true;undo()};clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,6000)}
+
+/* 雲端同步：先存手機，有網路再同步 */
+let db=null;const busy={};
+const loc=p=>p==='meta/config'?S.cfg:S.rounds[p.slice(7)];
+async function push(p){
+  if(!db||busy[p])return;busy[p]=1;const v=JSON.parse(JSON.stringify(loc(p)));let ok=false;const slow=setTimeout(()=>{sync='wait';draw()},4000);
+  try{await db.doc(p).set(v);ok=true;sync='ok'}catch(e){sync='err'}
+  clearTimeout(slow);  busy[p]=0;if(ok&&loc(p).u>v.u)push(p);draw();
+}
+const now=o=>Math.max(Date.now(),(o?.u||0)+1);
+const saveCfg=c=>{S.cfg={...S.cfg,...c,u:now(S.cfg)};draw();push('meta/config')};
+const saveRound=r=>{S.rounds[r.id]={...r,u:now(S.rounds[r.id])};draw();push('rounds/'+r.id)};
+
+$('table').onclick=e=>{const id=e.target.closest('[data-p]')?.dataset.p;if(!id)return;
+  if(!D.win){D.win=id;delete D.cards[id];D.at=next()}else if(id===D.win){D.win=null;D.at=null}else D.at=id;draw()};
+wheel.onclick=e=>{const n=+e.target.dataset.n;if(n)spin(n,true)};
+wheel.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();spin(W+d)}};
+$('dbl').onclick=()=>{if(!D.at)return;D.dbl[D.at]=!D.dbl[D.at];if(D.cards[D.at])D.cards[D.at]=W*(D.dbl[D.at]?2:1);draw()};
+$('save').onclick=()=>{
+  if(D.at){D.cards[D.at]=W*(D.dbl[D.at]?2:1);D.at=next();draw();return}
+  const ids=seats().map(p=>p.id).filter(i=>i!==D.win),cards=Object.fromEntries(ids.map(i=>[i,D.cards[i]])),dbl=Object.fromEntries(ids.filter(i=>D.dbl[i]).map(i=>[i,true]));
+  const at=Date.now(),old=D.edit&&S.rounds[D.edit],r=old?{...old,win:D.win,cards,dbl}:{id:'r'+at+Math.random().toString(36).slice(2,6),at,price:S.cfg.price,win:D.win,cards,dbl};
+  D=blank();saveRound(r);
+  toast(old?'已修改':`已記下，${P(r.win)} 贏`,()=>saveRound(old?{...old}:{...r,del:true}))};
+$('cancel').onclick=()=>{D=blank();draw()};
+$('log').onclick=e=>{const b=e.target.dataset;
+  if(b.e){const r=S.rounds[b.e];D={win:r.win,cards:{...r.cards},dbl:{...r.dbl},at:null,edit:r.id};draw();scrollTo({top:0})}
+  if(b.d){const r=S.rounds[b.d];if(D.edit===r.id)D=blank();saveRound({...r,del:true});toast('已刪除一局',()=>saveRound({...r}))}};
+document.querySelector('.seg').onclick=e=>{const m=e.target.dataset.mode;if(m)saveCfg({mode:m})};
+$('copy').onclick=async()=>{const t=totals(),pot=S.cfg.mode==='pot';
+  const s=[`聖誕大老二結算（共 ${live().length} 局）`,...t.map(x=>`${P(x.id)}：${pot?'付 '+x.owe:(x.net>0?'+':'')+x.net} 元`),'',...(pot?[`公基金總共 ${t.reduce((a,x)=>a+x.owe,0)} 元`]:transfers(t).map(([a,b,m])=>`${P(a)} 付給 ${P(b)} ${m} 元`))].join('\n');
+  try{await navigator.clipboard.writeText(s);toast('已複製')}catch(e){toast('這裡不能自動複製，請長按結算文字選取')}};
+
+function form(){
+  $('people').innerHTML=S.cfg.players.map(p=>`<div class="f"><input type="text" id="n-${esc(p.id)}" data-name="${esc(p.id)}" value="${esc(p.name)}" maxlength="12" aria-label="玩家名字"><label><input type="checkbox" id="o-${esc(p.id)}" data-on="${esc(p.id)}" ${p.on?'checked':''}>上桌</label></div>`).join('');
+  $('price').value=S.cfg.price;$('reset').textContent='結束這場，重新開始';$('reset').dataset.ok='';
+}
+$('inv').onclick=()=>$('join').showModal();$('jx').onclick=()=>$('join').close();
+$('link').onclick=async()=>{$('join').close();try{await navigator.clipboard.writeText(SHARE_URL);toast('已複製連結')}catch(e){toast(SHARE_URL)}};
+$('open').onclick=()=>{form();$('set').showModal()};
+$('close').onclick=()=>$('set').close();
+$('people').onchange=e=>{const {name,on}=e.target.dataset;
+  if(name&&!e.target.value.trim()){e.target.value=P(name);return}
+  if(on&&!D.edit){D=blank()}
+  saveCfg({players:S.cfg.players.map(p=>p.id===name?{...p,name:e.target.value.trim()}:p.id===on?{...p,on:e.target.checked}:p)})};
+$('add').onclick=()=>{const id='p'+Date.now();if(!D.edit)D=blank();saveCfg({players:[...S.cfg.players,{id,name:'新玩家',on:true}]});form();$('n-'+id).focus();$('n-'+id).select()};
+$('price').onchange=e=>{const v=Math.round(+e.target.value);if(v>0)saveCfg({price:v});e.target.value=S.cfg.price};
+$('reset').onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='再按一次，確定歸零';return}
+  const start=S.cfg.start;D=blank();saveCfg({start:Date.now()});$('set').close();toast('已重新開始',()=>saveCfg({start}))};
+
+draw();
+
+/* 收到的雲端資料先檢查格式再用 */
+const int=v=>Math.max(0,Math.round(+v)||0);
+const okRound=r=>r&&/^r\w{1,40}$/.test(r.id)&&typeof r.win==='string'&&r.cards&&typeof r.cards==='object'?{id:r.id,at:int(r.at),u:int(r.u),price:int(r.price),win:r.win,del:!!r.del,cards:Object.fromEntries(Object.entries(r.cards).map(([k,v])=>[k,int(v)])),dbl:Object.fromEntries(Object.keys(r.dbl||{}).map(k=>[k,true]))}:null;
+const okCfg=c=>c&&Array.isArray(c.players)?{u:int(c.u),start:int(c.start),price:int(c.price)||PRICE,mode:c.mode==='pot'?'pot':'win',players:c.players.slice(0,40).map(p=>({id:String(p.id),name:String(p.name).slice(0,12),on:!!p.on}))}:null;
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.append(e)});
+/* 免登入：拿到連結的人都能看、都能記 */
+async function cloud(){
+  await load('firebase-config.js');await load('vendor/firebase-app-compat.js');await load('vendor/firebase-firestore-compat.js');
+  firebase.initializeApp(window.FB_CONFIG);const fs=firebase.firestore();
+  try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+  const col=fs.collection(ROOM),ref=p=>col.doc(p==='meta/config'?'config':p.slice(7)),all={includeMetadataChanges:true};
+  return {doc:p=>({set:v=>ref(p).set(v),onSnapshot:(f,e)=>ref(p).onSnapshot(all,f,e)}),collection:()=>({onSnapshot:(f,e)=>col.onSnapshot(all,f,e)})};
+}
+(async()=>{
+  try{db=await cloud()}catch(e){sync='err';draw()}
+  if(!db)return;
+  const fail=()=>{sync='err';draw()};
+  db.doc('meta/config').onSnapshot(s=>{
+    const r=s.exists?okCfg(s.data()):null;
+    if(r&&r.u>S.cfg.u){S.cfg=JSON.parse(JSON.stringify(r));if(!D.edit&&D.win&&!seats().some(p=>p.id===D.win))D=blank()}
+    else if(!s.metadata?.fromCache&&S.cfg.u>(r?.u||0))push('meta/config');
+    if(!s.metadata?.fromCache)sync='ok';draw()},fail);
+  db.collection('rounds').onSnapshot(q=>{
+    const seen={};
+    q.docs.forEach(d=>{const r=okRound(d.data());if(!r)return;seen[r.id]=r.u;if(!S.rounds[r.id]||r.u>S.rounds[r.id].u){S.rounds[r.id]=r;if(D.edit===r.id)D=blank()}});
+    if(!q.metadata?.fromCache)for(const r of Object.values(S.rounds))if(r.u>(seen[r.id]||0))push('rounds/'+r.id);
+    draw()},fail);
+  addEventListener('online',()=>{if(S.cfg.u)push('meta/config');Object.values(S.rounds).forEach(r=>push('rounds/'+r.id))});
+})();
+}
+</script>
+</body>
+</html>
