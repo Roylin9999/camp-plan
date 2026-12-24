@@ -133,6 +133,7 @@ main{display:grid;gap:24px;padding-bottom:96px}
 <div>
 <section class="panel">
   <div class="top"><h2>目前輸贏</h2><div class="seg" role="group" aria-label="輸的錢給誰"><button data-mode="win">給贏家</button><button data-mode="pot">進公基金</button></div></div>
+  <button class="wide" id="brag" hidden></button>
   <div id="rank"></div>
 </section>
 <section class="panel"><h2>結算</h2><div id="settle"></div><button class="wide" id="copy">複製結果貼到 LINE</button></section>
@@ -152,6 +153,8 @@ dialog h2{margin:18px 0 6px}dialog .top h2{margin:0}
 .f>span{width:112px;flex:none}
 .qr{max-width:270px;margin:10px auto}.qr svg{display:block;width:100%;height:auto}
 .danger{width:100%;background:#fff;border:1.5px solid var(--red);color:var(--red);font-weight:700;margin-top:14px}
+#brag{background:var(--red);font-weight:900;font-size:17px;min-height:52px;border-radius:26px;margin:12px 0 4px}
+#post img{display:block;width:auto;max-width:100%;height:min(56vh,520px);aspect-ratio:9/16;margin:12px auto;border-radius:12px;background:var(--tint)}#post .go{margin-top:8px}#post .go button{flex:1;font-weight:900;border-radius:24px;min-height:50px}#share{background:var(--red);color:#fff}#post .act{font-size:16px}#post p{font-size:14px;color:var(--soft);text-align:center;margin-top:8px}
 #toast{position:fixed;z-index:9;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;min-height:52px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 0 0 2px #fff}
 #toast button{flex:none;background:none;color:var(--hi);font-weight:900;padding:0 10px}
 </style>
@@ -165,6 +168,7 @@ dialog h2{margin:18px 0 6px}dialog .top h2{margin:0}
 </dialog>
 <dialog id="ids"><h2 style="margin:0">你是誰？</h2><p>選一次就好，之後這支手機就登記你自己的牌。</p><div id="who"></div><form class="f" id="newbie" hidden style="margin-top:12px"><input type="text" id="nick" maxlength="12" placeholder="你的名字" aria-label="你的名字" autocomplete="off"><button class="act" id="hi">加入</button></form></dialog>
 <dialog id="join"><div class="top"><h2>一起看輸贏</h2><button class="act" id="jx">完成</button></div><p>用相機掃這個，不用登入。選好自己是誰，每局各自登記剩幾張。</p><div class="qr"><svg viewBox="0 0 185 185" class="segno"><g transform="scale(5)"><path fill="#fffdf8" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#0e3b2e" d="M2 2.5h7m1 0h1m1 0h1m5 0h1m2 0h2m2 0h1m2 0h7m-33 1h1m5 0h1m1 0h4m2 0h1m1 0h2m5 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h4m2 0h2m2 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m6 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h1m3 0h3m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m3 0h2m3 0h2m1 0h1m2 0h1m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m6 0h3m1 0h1m4 0h1m-25 1h1m1 0h2m1 0h3m2 0h3m1 0h5m2 0h3m2 0h1m2 0h1m1 0h2m-32 1h2m2 0h1m2 0h4m1 0h1m3 0h7m2 0h2m1 0h2m1 0h1m-30 1h1m1 0h3m4 0h2m2 0h1m1 0h1m3 0h2m1 0h1m1 0h3m2 0h1m-32 1h1m1 0h1m1 0h1m3 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m-28 1h1m1 0h2m2 0h2m2 0h1m1 0h1m3 0h1m1 0h4m1 0h3m-28 1h1m1 0h2m3 0h2m1 0h1m1 0h1m5 0h2m8 0h2m-32 1h1m1 0h2m2 0h2m11 0h2m1 0h1m3 0h1m2 0h1m-29 1h2m4 0h1m3 0h1m3 0h1m2 0h1m2 0h6m1 0h3m-28 1h1m1 0h2m4 0h1m6 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m-30 1h2m6 0h1m2 0h4m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m2 0h1m-32 1h2m1 0h4m4 0h1m2 0h2m1 0h1m2 0h2m4 0h2m1 0h2m-32 1h4m4 0h1m1 0h2m2 0h1m2 0h3m2 0h2m4 0h1m2 0h2m-33 1h1m1 0h1m2 0h2m1 0h2m3 0h1m1 0h2m4 0h1m1 0h2m4 0h2m1 0h1m-33 1h1m2 0h1m1 0h1m3 0h3m1 0h4m3 0h1m2 0h2m1 0h1m3 0h1m1 0h1m-30 1h1m1 0h5m5 0h1m1 0h4m2 0h2m1 0h2m1 0h1m1 0h2m-32 1h3m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h4m1 0h2m1 0h1m-32 1h1m1 0h1m3 0h1m1 0h2m1 0h2m4 0h1m1 0h1m4 0h5m-21 1h2m1 0h1m1 0h4m2 0h4m1 0h1m3 0h2m-30 1h7m1 0h3m1 0h2m2 0h5m2 0h2m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h2m1 0h1m2 0h3m2 0h1m1 0h2m3 0h4m-32 1h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h6m2 0h6m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h4m2 0h1m1 0h2m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h5m2 0h1m1 0h1m2 0h2m2 0h1m-31 1h1m5 0h1m4 0h4m2 0h1m2 0h1m1 0h3m2 0h2m3 0h1m-33 1h7m1 0h5m1 0h1m1 0h2m1 0h5m4 0h1m1 0h1"/></g></svg></div><button class="wide" id="link">複製連結貼到 LINE</button></dialog>
+<dialog id="post"><div class="top"><h2></h2><button class="act" id="px">完成</button></div><img id="pic" alt="可以發到 IG 的戰績圖"><div class="go"><button class="act" id="again">換一句</button><button id="share">存圖／發 IG</button></div><p>也可以長按圖片直接儲存</p></dialog>
 <div id="toast" role="status" hidden><span></span><button>復原</button></div>
 
 <script>
@@ -177,9 +181,12 @@ const START_AT = 5;     // 滾輪一開始停在幾張
 const MODE = 'win';     // 'win' = 輸的錢給贏家，'pot' = 進公基金
 const SHARE_URL = 'https://roylin9999.github.io/camp-plan/big2.html';
 const ROOM = 'campplan_big2'; // 雲端資料的名稱，想另開一份就改掉（要以 campplan_ 開頭）
+// IG 圖的背景照片（1080×1920），留空就用內建的薑餅人；例：'big2-win.jpg'
+const PIC_WIN = '';
+const PIC_LOSE = '';
 /* ============================================================== */
 
-const VERSION = 4;      // 改版時和 big2-version.txt 一起加 1，大家的手機會自動換新
+const VERSION = 5;      // 改版時和 big2-version.txt 一起加 1，大家的手機會自動換新
 const $=i=>document.getElementById(i), KEY='big2-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const INK=['#17694b','#c3202f'];
@@ -279,6 +286,7 @@ function draw(){
   if(D.edit){$('fix').firstChild.textContent=`修改第 ${rs.findIndex(r=>r.id===D.edit)+1} 局`;$('done').disabled=!ready(b)}
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.cfg.mode));
   $('rank').innerHTML=t.map(x=>{const v=pot?x.owe:x.net;return `<div class="row ${x.id===me?'my':''}">${icon(x.id)}<div class="who">${esc(P(x.id))}<small>${x.play?`玩 ${x.play} 局，贏 ${x.wins} 局`:'還沒玩'}</small></div><span class="num ${pot?'':v<0?'neg':''}">${!pot&&v>0?'+':''}${v}</span></div>`}).join('');
+  const got=my&&(pot?-my.owe:my.net);$('brag').hidden=!my?.play;$('brag').textContent=got>0||pot&&!got?'贏了！發 IG 叫大家恭喜我':got<0?'輸了…發 IG 討拍':'打平了，發 IG 留念';
   $('settle').innerHTML=!rs.length?'<p class="empty">記下第一局後，這裡會算好誰付誰多少。</p>':pot?
     `<div class="row pay">公基金總共<span class="num">${t.reduce((a,x)=>a+x.owe,0)}</span></div>`:
     transfers(t).sort((a,b)=>b.includes(me)-a.includes(me)).map(([a,b,m])=>`<div class="row pay ${a===me||b===me?'my':''}">${a===me?'你':esc(P(a))} 付給 ${b===me?'你':esc(P(b))}<span class="num">${m}</span></div>`).join('')||'<p class="empty">剛好打平，都不用付。</p>';
@@ -352,6 +360,92 @@ $('newbie').onsubmit=async e=>{e.preventDefault();const name=$('nick').value.tri
   const old=S.cfg.players.find(p=>p.name===name),id=old?.id||'p'+Date.now()+Math.random().toString(36).slice(2,5);
   saveCfg({players:old?S.cfg.players.map(p=>p.id===id?{...p,on:true}:p):[...S.cfg.players,{id,name,on:true}]});$('ids').close();iam(id)};
 const ask=()=>{$('who').innerHTML=onSeat().map(p=>`<button data-i="${esc(p.id)}">${icon(p.id)}${esc(p.name)}</button>`).join('')+'<button data-new="1">我不在名單上</button><button data-i="">只看不記</button>';$('newbie').hidden=true;if(!$('ids').open)$('ids').showModal()};
+
+/* ===== IG 戰績圖 ===== */
+const SAY={ // ${n} 會換成金額，想改台詞就改這裡
+  win:['離財富自由又近了 ${n} 元','公司那邊我明天就提離職','請叫我尖石賭神','簽名請排隊，一人一張','從今天起，我只跟有錢人說話','這 ${n} 元我會好好照顧它們'],
+  lose:['聖誕老公公，我今年的願望是 ${n} 元','不是我不會打，是牌先動的手','帳篷很冷，但我的心更冷','有人要收養我嗎？我吃很少','我只是把 ${n} 元寄放在朋友那裡','眼淚是真的，手上的梅花 3 也是真的'],
+  even:['打了一整晚，錢包毫無感覺','不輸不贏，就是一種境界','時間花了，錢沒動']};
+const SPADE='M0-52C10-32 44-18 44 12c0 22-26 28-38 12 1 13 5 21 13 27h-38c8-6 12-14 13-27-12 16-38 10-38-12 0-30 34-44 44-64Z';
+const CLUB='<circle cy="-24" r="23"/><circle cx="-24" cy="10" r="23"/><circle cx="24" cy="10" r="23"/><path d="M-9-10H9C8 24 10 40 19 50h-38C-10 40-8 24-9-10Z"/>';
+const cardArt=(x,y,r,n,suit)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-78" y="-112" width="156" height="224" rx="18" fill="#fffdf8" stroke="#14261f" stroke-width="5"/><text x="-60" y="-50" font-family="Georgia,serif" font-weight="900" font-size="64" fill="#14261f">${n}</text><g transform="translate(8 28)" fill="#14261f">${suit==='s'?`<path d="${SPADE}"/>`:CLUB}</g></g>`;
+const coin=(x,y,s,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><circle r="46" fill="#d99a1f"/><circle r="46" cy="-6" fill="#ffd257"/><circle r="33" cy="-6" fill="none" stroke="#d99a1f" stroke-width="6"/><path d="M-3-26h12V14H-3V-12l-10 4v-11Z" fill="#c27f10"/></g>`;
+const body=(limbs)=>[['#7a3d18',22],['#c47a3d',0]].map(([c,w])=>`<g stroke="${c}" fill="none" stroke-linecap="round" stroke-linejoin="round">${limbs.map(([d,k])=>`<path d="${d}" stroke-width="${k+w}"/>`).join('')}</g>`).join('');
+const bulbs=()=>'<path d="M0 70Q180 170 360 70T720 70T1080 70" fill="none" stroke="#0a1f18" stroke-width="7"/>'+[...Array(13)].map((_,i)=>{const x=i*90,y=70+50*Math.sin(Math.PI*x/360)*(1),c=['#ffd257','#7be0b0','#fff','#ff8a8f'][i%4];return `<circle cx="${x}" cy="${y+24}" r="38" fill="${c}" opacity=".2"/><ellipse cx="${x}" cy="${y+22}" rx="13" ry="19" fill="${c}"/>`}).join('');
+const hatArt=(x,y,s,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><g stroke="#5e0913" stroke-width="5" stroke-linejoin="round">${document.getElementById('hat').innerHTML.replace(/ stroke="[^"]*"/g,'')}</g>${document.getElementById('hat').innerHTML}</g>`;
+function art(kind){
+  let s='';
+  if(kind==='win'){
+    s+='<path fill="#c3202f" d="M0 0h1080v1920H0z"/>';
+    for(let i=0;i<20;i+=2){const a=i*Math.PI/10,b=a+Math.PI/10,p=t=>`${540+2200*Math.cos(t)} ${1240+2200*Math.sin(t)}`;s+=`<path d="M540 1240L${p(a)}L${p(b)}Z" fill="#d93a45"/>`}
+    s+=bulbs();
+    [[90,1010,1,-15],[960,960,.9,20],[150,1290,.8,10],[985,1240,1.1,-10],[60,700,.7,0],[1010,650,.75,12],[215,880,.6,30],[880,830,.6,-20]].forEach(c=>s+=coin(...c));
+    s+='<ellipse cx="540" cy="1700" rx="640" ry="180" fill="#b87712"/>';
+    for(let r=0;r<4;r++)for(let i=0;i<11;i++)s+=coin(-10+i*110+(r%2)*55,1570+r*52+Math.abs(i-5)*9,1.25,(i*37+r*50)%40-20);
+    s+='<g transform="translate(540 1270)">'+cardArt(-262,-190,-24,'2','s')+cardArt(-190,-215,-4,'2','s')
+      +body([['M0-10L0 140',220],['M-20-20L-215-120',100],['M20-20L225-190',100],['M-20 140L-135 300',118],['M20 140L135 300',118]])
+      +'<circle cy="-190" r="172" fill="#7a3d18"/><circle cy="-190" r="161" fill="#c47a3d"/>'
+      +'<g fill="none" stroke="#fffdf8" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M-205-72l12-28 18 20 12-28M178-196l28 6-8 26 28 6M-168 262l22-10 4 24 24-8M112 262l22 12 6-24 22 14"/></g>'
+      +'<circle cy="10" r="19" fill="#c3202f"/><circle cy="82" r="19" fill="#17694b"/><circle cy="150" r="19" fill="#c3202f"/>'
+      +'<circle cx="-104" cy="-138" r="26" fill="#ff8f7a" opacity=".8"/><circle cx="104" cy="-138" r="26" fill="#ff8f7a" opacity=".8"/>'
+      +'<path d="M-140-250H140V-232C140-170 30-164 14-226H-14C-30-164-140-170-140-232Z" fill="#10201a"/><path d="M-112-236l44 0-34 34ZM42-236l44 0-34 34Z" fill="#fff" opacity=".55"/>'
+      +'<path d="M-72-138H72C66-62-66-62-72-138Z" fill="#7a1420"/><path d="M-66-138H66L60-116H-60Z" fill="#fff"/><path d="M-34-88Q0-108 34-88Q0-70-34-88Z" fill="#ff8f7a"/>'
+      +hatArt(-190,-520,5.9,-6)+coin(238,-255,1.5,12)+'</g>';
+  }else{
+    s+='<defs><linearGradient id="n" x2="0" y2="1"><stop stop-color="#0c2538"/><stop offset="1" stop-color="#2d6479"/></linearGradient></defs><path fill="url(#n)" d="M0 0h1080v1920H0z"/><path d="M0 1300Q260 1120 560 1270T1080 1200V1920H0Z" fill="#1d4c5e"/>';
+    s+='<g stroke="#8cc3d8" stroke-width="6" stroke-linecap="round" opacity=".38">'+[...Array(46)].map((_,i)=>{const x=(i*233+60)%1120,y=(i*397+120)%1500;return `<path d="M${x} ${y}l-16 58"/>`}).join('')+'</g>';
+    s+='<path d="M0 1490Q300 1420 560 1470T1080 1440V1920H0Z" fill="#dcebee"/>';
+    s+='<g transform="translate(540 1285) scale(.8)"><g fill="#5d7885"><circle cx="-120" cy="-400" r="66"/><circle cx="-30" cy="-440" r="88"/><circle cx="75" cy="-420" r="76"/><circle cx="150" cy="-392" r="54"/><rect x="-180" y="-408" width="384" height="74" rx="37"/></g><g stroke="#8fd0ea" stroke-width="10" stroke-linecap="round"><path d="M-130-318l-9 36M-52-318l-9 30M118-318l-9 36M176-318l-9 30"/></g></g>';
+    s+='<ellipse cx="540" cy="1625" rx="500" ry="112" fill="#4fb0dc"/><ellipse cx="540" cy="1612" rx="452" ry="88" fill="#79cbee"/><path d="M190 1610q70-24 140 0M760 1640q70-24 140 0" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".8"/>';
+    s+='<g transform="translate(540 1350)">'+body([['M0 0L0 150',220],['M-20 10L-160 130L-120 200',98],['M20 10L170 110L236 84',98],['M-20 160L-215 225',116],['M20 160L215 225',116]])
+      +'<circle cx="0" cy="-140" r="172" fill="#7a3d18"/><circle cx="0" cy="-140" r="161" fill="#c47a3d"/>'
+      +'<g fill="none" stroke="#fffdf8" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M-232 188l16 20-16 18 14 20M232 188l-16 20 16 18-14 20"/></g>'
+      +'<circle cy="48" r="18" fill="#c3202f"/><circle cy="116" r="18" fill="#17694b"/>'
+      +'<path d="M-104-122C-120-20-112 90-150 262H-70C-62 120-54 0-50-122ZM104-122C120-20 112 90 150 262H70C62 120 54 0 50-122Z" fill="#79cbee"/><path d="M-84-110C-94 0-92 100-118 250M84-110C94 0 92 100 118 250" stroke="#d6f1fb" stroke-width="9" stroke-linecap="round" fill="none"/>'
+      +'<g fill="none" stroke="#10201a" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><path d="M-112-168l62 28-62 26M112-168l-62 28 62 26"/><path d="M-120-214l58-22M120-214l-58-22"/></g>'
+      +'<path d="M-46-34C-52-92 52-92 46-34C24-52-24-52-46-34Z" fill="#7a1420" stroke="#10201a" stroke-width="8" stroke-linejoin="round"/>'
+      +'<g transform="translate(62 -262) rotate(28)"><rect x="-54" y="-19" width="108" height="38" rx="19" fill="#f6d9b8" stroke="#c99e72" stroke-width="5"/><path d="M-14-19v38M14-19v38" stroke="#c99e72" stroke-width="5"/></g>'
+      +'<g transform="translate(268 52)"><path d="M-54-40H54L42 66H-42Z" fill="#b9c4c9" stroke="#51626b" stroke-width="8" stroke-linejoin="round"/><ellipse cy="-40" rx="54" ry="16" fill="#51626b"/></g></g>'
+      +cardArt(150,1590,-68,'3','c')+cardArt(935,1560,58,'3','c');
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${s}</svg>`;
+}
+const pic=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+let turn=0,file=null,pics={};
+async function poster(){
+  const my=totals().find(x=>x.id===me),pot=S.cfg.mode==='pot',v=pot?-my.owe:my.net,n=Math.abs(v);
+  const kind=v>0||pot&&!v?'win':v<0?'lose':'even',good=kind==='win',F='"Noto Sans TC","PingFang TC",sans-serif';
+  const line=SAY[kind][turn%SAY[kind].length].replace('${n}',n);
+  const words={win:['我玩大老二',pot?'一毛不用付':'贏了','快恭喜我吧！'],lose:['我玩大老二','輸了','哭哭，求拍拍'],even:['我玩大老二','白忙一場','求安慰，也求恭喜']}[kind];
+  $('post').querySelector('h2').textContent=good?'炫耀一下':kind==='lose'?'哭哭討拍':'打平留念';
+  await Promise.race([Promise.all([document.fonts.load(`900 80px "Noto Sans TC"`,words.join('')+line+'元局玩贏聖誕露營大老二第'),document.fonts.load('900 200px Fraunces','0123456789+-')]).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
+  const src=(good?PIC_WIN:PIC_LOSE)||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(good?'win':'lose'));
+  const bg=pics[src]??=await pic(src),c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');
+  const k=Math.max(1080/bg.width,1920/bg.height);g.drawImage(bg,(1080-bg.width*k)/2,(1920-bg.height*k)/2,bg.width*k,bg.height*k);
+  g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
+  const dark=good?'#5e0913':'#071c2b',hot=good?'#ffe27a':'#9fe0fb';
+  const put_=(t,x,y,size,color,edge,rot=0,max=960,font=F)=>{g.save();g.translate(x,y);g.rotate(rot*Math.PI/180);g.font=`900 ${size}px ${font}`;const w=g.measureText(t).width;if(w>max){size*=max/w;g.font=`900 ${size}px ${font}`}
+    if(edge){g.lineWidth=edge*2;g.strokeStyle=dark;g.fillStyle=dark;g.strokeText(t,0,edge*.35);}g.fillStyle=color;g.fillText(t,0,0);g.restore()};
+  put_(words[0],540,335,92,'#fff',12);
+  if(v){ // 「贏了 23 元」：國字和數字分開排，數字放大
+    const num=String(n),NF='Fraunces,Georgia,serif';let z=300;g.font=`900 ${z}px ${NF}`;let w=g.measureText(num).width;if(w>390){z*=390/w;w=390}
+    const x0=(1080-(380+36+w+24+120))/2;put_(words[1],x0+190,585,190,'#fff',18,-7,380);
+    put_(num,x0+416+w/2,610,z,hot,20,0,400,NF);put_('元',x0+440+w+60,600,120,'#fff',14);
+  }else put_(words[1],540,600,190,hot,18,-4,940);
+  put_(line,540,755,52,'#fff',9,0,980);
+  g.save();g.translate(540,1712);g.rotate((good?-3:2)*Math.PI/180);g.font=`900 96px ${F}`;const bw=Math.min(1000,g.measureText(words[2]).width+110);
+  g.fillStyle=dark;g.beginPath();g.roundRect(-bw/2,-82+12,bw,164,82);g.fill();g.fillStyle='#fff';g.beginPath();g.roundRect(-bw/2,-82,bw,164,82);g.fill();g.restore();
+  put_(words[2],540,1746,96,good?'#c3202f':'#1b5f86',0,good?-3:2,900);
+  const d=new Date();put_(`玩 ${my.play} 局贏 ${my.wins} 局，聖誕露營 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,540,1868,38,good?'#fff':'#12394b',good?7:0,0,980);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));file=new File([blob],good?'big2-win.jpg':'big2-lose.jpg',{type:'image/jpeg'});
+  const old=$('pic').src;$('pic').src=URL.createObjectURL(blob);if(old.startsWith('blob:'))URL.revokeObjectURL(old);
+}
+const make=async()=>{$('share').disabled=$('again').disabled=true;try{await poster()}catch(e){toast('圖片沒做出來，再試一次')}$('share').disabled=$('again').disabled=false};
+$('brag').onclick=()=>{turn=Math.floor(Math.random()*6);$('pic').removeAttribute('src');$('post').showModal();make()};
+$('again').onclick=()=>{turn++;make()};$('px').onclick=()=>$('post').close();
+$('share').onclick=async()=>{if(!file)return;
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=$('pic').src;a.download=file.name;document.body.append(a);a.click();a.remove()};
 
 draw();
 if(me===null)ask();
