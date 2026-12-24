@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>聖誕大老二記帳</title>
-<meta name="claude:search" content="大老二（Big Two）撲克牌記帳頁。每個人用自己的手機登記剩幾張牌，可標記雙倍，贏家按「我贏了」，全部到齊就自動記下這局，並算出每個人的輸贏金額和最後誰要付誰多少。可修改或刪除每局紀錄、調整一張牌多少錢、增減玩家。聖誕夜露營風格：雪地松林與帳篷插畫、左右滑動的聖誕球數字滾輪，贏家的牌會戴上聖誕帽。">
+<meta name="claude:search" content="大老二（Big Two）撲克牌記帳頁。每個人用自己的手機登記剩幾張牌，可標記雙倍，贏家按「我贏了」再按「登記這局」收尾，沒登記的人當作這局沒玩，並算出每個人的輸贏金額和最後誰要付誰多少。可修改或刪除每局紀錄、調整一張牌多少錢、增減玩家。聖誕夜露營風格：雪地松林與帳篷插畫、左右滑動的聖誕球數字滾輪，贏家的牌會戴上聖誕帽。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:title" content="聖誕大老二記帳"><meta property="og:description" content="點開就能一起看輸贏，每支手機同步"><meta property="og:image" content="https://roylin9999.github.io/camp-plan/big2-cover.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
@@ -51,6 +51,9 @@ main{display:grid;gap:24px;padding-bottom:96px}
 .say{display:flex;align-items:center;gap:12px;min-height:60px}.say>div{flex:1}
 #won{flex:none;display:flex;align-items:center;gap:6px;min-height:54px;padding:0 18px 0 12px;border-radius:27px;background:var(--card);color:var(--red);font-weight:900;font-size:18px}
 #won svg{width:36px;height:29px}#won[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:inset 0 0 0 2px #fff}
+#end{background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px 16px;margin-top:14px}#end p{font-weight:700}#end p+p{color:var(--soft);font-weight:500;font-size:14px;margin-top:2px}
+#fin{width:100%;min-height:58px;border-radius:29px;margin-top:12px;font-size:20px;font-weight:900;background:var(--red);color:#fff}#fin:disabled{background:var(--tint);color:var(--soft)}
+#out{background:var(--deep);color:#fff;font-weight:700;padding:0 15px;min-height:56px;border-radius:28px;flex:none}#save{line-height:1.25}
 .me{position:absolute;right:-5px;top:-8px;background:var(--hi);color:var(--ink);font-size:13px;font-weight:900;line-height:1;padding:5px 9px;border-radius:12px}
 .pc.wait{background:#dfe6dc}.pc.wait .ic{opacity:.75}
 #who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}#who button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;border-radius:14px;background:var(--tint);color:var(--ink);font-weight:900;font-size:18px}#who button:last-child{grid-column:1/-1;min-height:48px;font-size:16px}#who .ic{width:34px;height:34px;flex:none}
@@ -100,8 +103,9 @@ main{display:grid;gap:24px;padding-bottom:96px}
 <section aria-label="記一局">
   <div class="say"><div><p id="ask" aria-live="polite"></p><p id="tip"></p></div><button id="won" aria-pressed="false"><svg aria-hidden="true"><use href="#hat"/></svg><span>我贏了</span></button></div>
   <div id="table"></div>
+  <div id="end" hidden><p></p><p></p><button id="fin">登記這局</button></div>
   <div id="reel"><div id="wheel" tabindex="0" role="spinbutton" aria-label="剩餘張數" aria-valuemin="1"></div></div>
-  <div class="go"><button id="dbl" aria-pressed="false">雙倍</button><button id="save" disabled>登記</button></div>
+  <div class="go" id="go"><button id="dbl" aria-pressed="false">雙倍</button><button id="save" disabled>登記</button><button id="out" hidden>沒玩</button></div>
   <div class="go" id="fix" hidden><p></p><button class="ghost" id="cancel">取消</button><button id="done">儲存修改</button></div>
 </section>
 
@@ -187,7 +191,7 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg:S.cfg,rounds:S
 const P=id=>S.cfg.players.find(p=>p.id===id)?.name||'？';
 const live=()=>Object.values(S.rounds).filter(r=>!r.del&&r.at>=S.cfg.start).sort((a,b)=>a.at-b.at);
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
-const seats=()=>D.edit?S.cfg.players.filter(p=>p.id===S.rounds[D.edit].win||p.id in S.rounds[D.edit].cards):onSeat();
+const seats=()=>{if(!D.edit)return onSeat();const r=S.rounds[D.edit];return S.cfg.players.filter(p=>p.on||p.id===r.win||p.id in r.cards)}; // 修改時列出全部人，可以補登漏掉的
 const onSeat=()=>S.cfg.players.filter(p=>p.on);
 /* 每一局有自己的代號，大家的登記都掛在這個代號下；同一局不管哪支手機收尾，存的都是同一筆 */
 const played=()=>Object.values(S.rounds).filter(r=>r.at>=S.cfg.start);
@@ -200,23 +204,22 @@ function board(){ // 這局誰登記了什麼；有兩個人按贏時，以最�
 }
 const winner=b=>Object.keys(b).find(i=>b[i].win)||null;
 const pts=e=>e.n*(e.dbl?2:1);
-const ready=(ps,b)=>ps.length>1&&!!winner(b)&&ps.every(p=>b[p.id]);
+const losers=b=>Object.keys(b).filter(i=>!b[i].win);
+const ready=b=>!!winner(b)&&losers(b).length>0; // 有贏家、至少一位輸家就能收尾，沒登記的當作沒玩
 function put(id,e){ // e=null 代表取消登記
   if(D.edit){if(e?.win)for(const i in D.e)if(D.e[i].win)delete D.e[i];if(e)D.e[id]=e;else delete D.e[id]}
   else{const u=Math.max(Date.now(),...Object.values(S.ent).map(x=>x.u+1));
     S.ent[id]={k:e?hand():'',n:e?.n||0,dbl:!!e?.dbl,win:!!e?.win,u};push('e/'+id)}
 }
-let auto=0;
-function finish(mine){ // 全部到齊就自動記下這局
-  if(auto||!check())return;
-  auto=setTimeout(()=>{auto=0;const b=check();if(!b)return;
-    const w=winner(b),ids=onSeat().map(p=>p.id).filter(i=>i!==w);let id='r'+hand();while(S.rounds[id])id+='x';
-    const at=Math.max(Date.now(),S.cfg.start,...played().map(r=>r.at+1));
-    const r={id,at,price:S.cfg.price,win:w,cards:Object.fromEntries(ids.map(i=>[i,pts(b[i])])),dbl:Object.fromEntries(ids.filter(i=>b[i].dbl).map(i=>[i,true]))};
-    saveRound(r);tell(r)},mine?700:1800+Math.random()*1500);
+const pack=(b,r)=>{const ids=losers(b);return {...r,win:winner(b),cards:Object.fromEntries(ids.map(i=>[i,pts(b[i])])),dbl:Object.fromEntries(ids.filter(i=>b[i].dbl).map(i=>[i,true]))}};
+function finish(){ // 贏家按「登記這局」
+  const b=JSON.parse(JSON.stringify(board()));if(D.edit||!ready(b))return;
+  let id='r'+hand();while(S.rounds[id])id+='x';
+  const r=pack(b,{id,at:Math.max(Date.now(),S.cfg.start,...played().map(r=>r.at+1)),price:S.cfg.price});
+  D=blank();saveRound(r);
+  tell(r,()=>{saveRound({...r,del:true});for(const i of [...losers(b),winner(b)])put(i,b[i]);draw()}); // 復原：大家的登記放回來
 }
-function check(){const ed=D.edit;D.edit=null;const b=board(),ok=ready(onSeat(),b);D.edit=ed;return ok?b:null}
-const tell=r=>toast(`第 ${live().findIndex(x=>x.id===r.id)+1} 局記好了，${P(r.win)} ${S.cfg.mode==='pot'?'贏':'收 '+sum(r.cards)*r.price+' 元'}`+(r.cards[me]?`，你付 ${r.cards[me]*r.price} 元`:''));
+const tell=(r,undo)=>toast(`第 ${live().findIndex(x=>x.id===r.id)+1} 局記好了，${P(r.win)} ${S.cfg.mode==='pot'?'贏':'收 '+sum(r.cards)*r.price+' 元'}`+(r.cards[me]?`，你付 ${r.cards[me]*r.price} 元`:''),undo);
 
 function totals(){
   const t={};S.cfg.players.forEach(p=>{if(p.on)t[p.id]={id:p.id,net:0,owe:0,cards:0,wins:0}});
@@ -249,19 +252,23 @@ function draw(){
   if(D.at&&!seats().some(p=>p.id===D.at))D.at=null;
   if(!D.at&&seats().some(p=>p.id===me))D.at=me;
   const ps=seats(),rs=live(),pot=S.cfg.mode==='pot',b=board(),w=winner(b),price=D.edit?S.rounds[D.edit].price:S.cfg.price;
-  const mine=D.at===me&&!D.edit,cur=D.at&&b[D.at],left=ps.filter(p=>!b[p.id]).map(p=>P(p.id));
+  const mine=D.at===me&&!D.edit,cur=D.at&&b[D.at],left=ps.filter(p=>!b[p.id]).map(p=>P(p.id)),end=!D.edit&&!!cur?.win;
   $('sub').textContent=`一張牌 ${S.cfg.price} 元，已打 ${rs.length} 局`+({ok:'，已同步',err:'，連不上雲端，先存這支手機',wait:'，等網路同步'}[sync]||'，連線中');
   $('ask').textContent=ps.length<2?'至少要兩位玩家上桌':!D.at?'點名字來登記':cur?.win?(mine?'你是這局贏家':`${P(D.at)} 是贏家`):mine?(cur?'你登記好了':'你剩幾張？'):`${P(D.at)} 剩幾張？`;
-  $('tip').textContent=D.edit?'點名字，改他的張數或贏家':ready(ps,b)?'到齊了，正在記下這局':!left.length?'大家都登記了張數，贏家請按「我贏了」':Object.keys(b).length?`還在等 ${left.join('、')}`:mine?'沒帶手機的人，點他的名字幫他記':D.at?'你正在幫他登記':'';
+  $('tip').textContent=D.edit?'點名字改張數或贏家，也能補登漏掉的人':cur?.win?'等玩的人都登記好，再按「登記這局」':w?(cur?`贏家是 ${P(w)}，等他登記這局`:`${P(w)} 贏了，有玩就登記張數`):cur?'等贏家按「我贏了」':mine?'這局沒玩就不用登記':D.at?'你正在幫他登記':'';
   $('won').hidden=!D.at;$('won').setAttribute('aria-pressed',!!cur?.win);$('won').lastChild.textContent=cur?.win?'取消':mine?'我贏了':'他贏了';
   $('table').innerHTML=ps.map((p,i)=>{const e=b[p.id],win=e?.win;
     return `<button class="pc ${win?'win':e?'':'wait'} ${p.id===D.at?'on':''}" data-p="${esc(p.id)}" style="--c:${INK[i%2]}">${win?'<svg class="hat" aria-hidden="true"><use href="#hat"/></svg>':''}${p.id===me?'<span class="me">我</span>':''}${e&&!win?'':icon(p.id)}<b>${esc(p.name)}</b>${win?'<small>贏家</small>':e?`<span class="num big">${e.dbl?e.n+'×2':e.n}</span><small>付 ${pts(e)*price} 元</small>`:'<small>還沒登記</small>'}</button>`}).join('');
+  $('reel').hidden=$('go').hidden=end;$('end').hidden=!end;$('out').hidden=!cur||cur.win;
+  if(end){const l=losers(b),[a,c]=$('end').children;a.textContent=l.length?`有玩：${l.map(i=>`${P(i)} ${b[i].dbl?b[i].n+'×2':b[i].n}`).join('、')}`:'還沒有人登記張數';
+    c.textContent=left.length?`還沒登記，會當作沒玩：${left.join('、')}`:'大家都登記了';$('fin').disabled=!l.length;
+    $('fin').textContent=l.length?`登記這局，${pot?'公基金收':'收'} ${l.reduce((t,i)=>t+pts(b[i]),0)*price} 元`:'登記這局'}
   $('reel').classList.toggle('off',!D.at);$('dbl').disabled=!D.at;
-  const key=D.at+'|'+(D.edit||hand());
-  if(key!==shown){shown=key;if(D.at){X=!!cur?.dbl;spin(cur?.n||START_AT)}}
+  const key=D.at+'|'+(D.edit||hand())+end;
+  if(key!==shown){shown=key;if(D.at&&!end){X=!!cur?.dbl;spin(cur?.n||START_AT)}}
   label();
   $('fix').hidden=!D.edit;
-  if(D.edit){$('fix').firstChild.textContent=`修改第 ${rs.findIndex(r=>r.id===D.edit)+1} 局`;$('done').disabled=!ready(ps,b)}
+  if(D.edit){$('fix').firstChild.textContent=`修改第 ${rs.findIndex(r=>r.id===D.edit)+1} 局`;$('done').disabled=!ready(b)}
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.cfg.mode));
   const t=totals();
   $('rank').innerHTML=t.map(x=>{const v=pot?x.owe:x.net;return `<div class="row">${icon(x.id)}<div class="who">${esc(P(x.id))}<small>贏 ${x.wins} 局，共剩 ${x.cards} 張</small></div><span class="num ${pot?'':v<0?'neg':''}">${!pot&&v>0?'+':''}${v}</span></div>`}).join('');
@@ -290,14 +297,15 @@ const saveCfg=c=>{S.cfg={...S.cfg,...c,u:now(S.cfg)};draw();push('meta/config')}
 const saveRound=r=>{S.rounds[r.id]={...r,u:now(S.rounds[r.id])};draw();push('rounds/'+r.id)};
 
 $('table').onclick=e=>{const id=e.target.closest('[data-p]')?.dataset.p;if(id){D.at=id;draw()}};
-const after=()=>{if(!D.edit){if(D.at!==me)D.at=null;finish(true)}draw()};
+const after=()=>{if(!D.edit&&D.at!==me&&!board()[D.at]?.win)D.at=null;draw()};
+$('fin').onclick=finish;
+$('out').onclick=()=>{put(D.at,null);after()};
 $('won').onclick=()=>{if(!D.at)return;put(D.at,board()[D.at]?.win?null:{n:0,dbl:false,win:true});after()};
 wheel.onclick=e=>{const n=+e.target.dataset.n;if(n)spin(n,true)};
 wheel.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();spin(W+d)}};
 $('dbl').onclick=()=>{X=!X;label()};
 $('save').onclick=()=>{if(!D.at)return;put(D.at,{n:W,dbl:X,win:false});after()};
-$('done').onclick=()=>{const old=S.rounds[D.edit],b=D.e,w=winner(b),ids=seats().map(p=>p.id).filter(i=>i!==w);
-  const r={...old,win:w,cards:Object.fromEntries(ids.map(i=>[i,pts(b[i])])),dbl:Object.fromEntries(ids.filter(i=>b[i].dbl).map(i=>[i,true]))};
+$('done').onclick=()=>{const old=S.rounds[D.edit],r=pack(D.e,old);
   D=blank();saveRound(r);toast('已修改',()=>saveRound({...old}))};
 $('cancel').onclick=()=>{D=blank();draw()};
 $('log').onclick=e=>{const b=e.target.dataset;
@@ -364,8 +372,7 @@ async function cloud(){
     if(!q.metadata?.fromCache)for(const i in S.ent)if(S.ent[i].k===hand()&&S.ent[i].u>(sent[i]||0))push('e/'+i);
     draw();
     if(heard&&fresh.length===1&&!fresh[0].del&&fresh[0].at>=S.cfg.start)tell(fresh[0]);
-    if(!q.metadata?.fromCache)heard=true;
-    finish(false)},fail);
+    if(!q.metadata?.fromCache)heard=true},fail);
   addEventListener('online',()=>{if(S.cfg.u)push('meta/config');Object.values(S.rounds).forEach(r=>push('rounds/'+r.id));for(const i in S.ent)if(S.ent[i].k===hand())push('e/'+i)});
 })();
 }
